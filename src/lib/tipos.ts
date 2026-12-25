@@ -1,6 +1,5 @@
 export const TIERS = ['S', 'A', 'B', 'C', 'D'] as const
 export type Tier = (typeof TIERS)[number]
-export type Teina = 'si' | 'poca' | 'no'
 export type Origen = 'fisica' | 'online' | 'casera'
 export type Repetiria = 'si' | 'no' | 'depende'
 export type Leche = 'mejor_con' | 'mejor_sin' | 'da_igual'
@@ -18,7 +17,6 @@ export interface Te {
   /** id de TipoTe */
   tipo: string
   sabor: string
-  teina: Teina | null
   creadoEn: number
 }
 
@@ -39,11 +37,8 @@ export interface Version {
   miniatura: string | null
   creadaEn: number
   // Solo compradas
-  marca: string
   tienda: string
   enlace: string | null
-  /** En euros. */
-  precio: number | null
   existencias: Existencias | null
   // Solo caseras
   ingredientes: Ingrediente[]

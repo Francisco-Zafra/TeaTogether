@@ -60,6 +60,7 @@ main::-webkit-scrollbar, .filtros::-webkit-scrollbar { display: none }
 .lista button { width: 100%; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; column-gap: 16px; align-items: center; border-top: 1px solid var(--raya); padding: 10px 0 }
 .lista .cuadro { width: 76px; height: 95px } .lista .letra { font-size: 48px }
 .datos { display: flex; flex-direction: column; font-size: 14px; color: var(--gris) } .datos strong { padding-bottom: 5px; font: 400 26px/1.08 var(--serif); color: var(--tinta); text-wrap: balance; overflow-wrap: anywhere }
+.de-tipo { display: flex; align-items: center; gap: 7px } .de-tipo .cuenco { width: 20px; height: 10px }
 .falta { color: var(--teja) }
 .mensaje { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 28px 20px } .mensaje.arriba { margin: 0 20px; padding: 56px 0 } .mensaje h2 { font-size: 32px } .mensaje p { color: var(--gris) } .mensaje .boton { margin-top: 12px }
 .balda-sola { height: 22px; margin-top: 200px; background: linear-gradient(var(--madera2) 5px, var(--madera) 5px 18px, #ede8db 18px) }
@@ -77,7 +78,7 @@ blockquote { padding: 28px 0 22px .42em; font: italic 300 28px/1.25 var(--serif)
 .opinion { padding-bottom: 4px; font-size: 14px; color: var(--gris) } .quien + .opinion, .quien + .opciones { margin-top: 12px } .pie { padding: 6px 20px 14px }
 
 .estanteria { padding: 6px 0 20px; user-select: none; -webkit-user-select: none }
-.balda { --alto: 102px; --ancho: 82px; --hueco: 88px; --fila: 192px; --letra: 58px } .balda.grande { --alto: 122px; --ancho: 97px; --hueco: 105px; --fila: 216px; --letra: 92px } .balda.vacia { --fila: 138px } .balda.vacia.grande { --fila: 158px }
+.balda { --alto: 102px; --ancho: 82px; --hueco: 88px; --fila: 172px; --letra: 58px } .balda.grande { --alto: 122px; --ancho: 97px; --hueco: 105px; --fila: 196px; --letra: 92px } .balda.vacia { --fila: 138px } .balda.vacia.grande { --fila: 158px }
 .balda h2 { padding: 8px 0 12px 20px; font-size: 24px }
 .tabla { display: grid; grid-template-columns: 66px minmax(0, 1fr); padding-right: 8px; min-height: var(--fila); background: linear-gradient(transparent var(--alto), var(--madera2) 0 calc(var(--alto) + 6px), var(--madera) 0 calc(var(--alto) + 18px), #ede8db 0 calc(var(--alto) + 21px), transparent 0) 0 0 / 100% var(--fila) }
 .tabla > .letra { height: var(--alto); display: flex; align-items: flex-end; justify-content: center; font-size: var(--letra); line-height: .74; padding-bottom: 5px }
@@ -85,8 +86,7 @@ blockquote { padding: 28px 0 22px .42em; font: italic 300 28px/1.25 var(--serif)
 .piezas { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--hueco), 1fr)); grid-auto-rows: var(--fila) }
 .piezas button { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding-right: 9px; cursor: grab; -webkit-touch-callout: none; transition: transform .22s ease, opacity .2s ease }
 .piezas .cuadro { width: var(--ancho); max-width: 100%; height: calc(var(--alto) + 3px); margin-bottom: 25px; box-shadow: 4px 4px 0 -1px rgb(60 42 16 / .22); pointer-events: none }
-.piezas strong, .piezas small { max-width: 100%; overflow: hidden; overflow-wrap: anywhere } .piezas strong { flex: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: 400 16px/1.1 var(--serif) } .grande .piezas strong { font-size: 19px }
-.piezas small { flex: none; padding-top: 2px; font-size: 13px; line-height: 1.2; color: var(--gris); white-space: nowrap; text-overflow: ellipsis }
+.piezas strong { flex: none; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: 400 16px/1.1 var(--serif) } .grande .piezas strong { font-size: 19px }
 .piezas .cogida { opacity: .25 } .piezas .aparta { transform: translateX(12px) } .arrastrando, .arrastrando * { cursor: grabbing !important }
 .fantasma { position: fixed; z-index: 10; left: 0; top: 0; pointer-events: none; will-change: transform } .fantasma .cuadro { width: 100%; height: 100%; box-shadow: 0 10px 22px rgb(60 42 16 / .35); animation: coger .2s ease-out both } @keyframes coger { to { scale: 1.1; rotate: -2deg } }
 .ayuda { padding: 14px 20px 0; font-size: 14px; color: var(--gris) }

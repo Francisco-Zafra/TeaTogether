@@ -1,10 +1,9 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import type { Existencias, Teina, TipoTe, Version } from '../lib/tipos'
+import type { Existencias, TipoTe, Version } from '../lib/tipos'
 import { Icono } from './iconos'
 
 export const EXISTENCIAS: [Existencias, string][] = [['queda', 'Queda'], ['queda_poco', 'Queda poco'], ['no_queda', 'No queda']]
 export const nombreExistencias = (e: Existencias) => EXISTENCIAS.find(x => x[0] === e)![1]
-export const TEINA: [Teina, string][] = [['si', 'Con teína'], ['poca', 'Poca teína'], ['no', 'Sin teína']]
 
 /** Taza vista desde arriba, con la infusión de su color. */
 export function Taza({ color }: { color: string }) {

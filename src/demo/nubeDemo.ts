@@ -25,21 +25,21 @@ function inicial(): BD {
       bd[`versiones/${idV}`] = { ...VERSION_VACIA, ...v, ...(v.origen === 'casera' ? { existencias: null } : {}), teId: id, orden: n, miniatura: foto ?? null, creadaEn: Date.now() - n * DIA }
     })
   }
-  te('chai', { nombre: 'Chai', tipo: 'negro', sabor: 'Canela, cardamomo y jengibre', teina: 'si' }, [
-    { tienda: 'Tienda del centro', precio: 6.5, tier: 'S', repetiria: 'si', leche: 'mejor_con', existencias: 'queda_poco', notas: 'La canela no tapa el té y el jengibre pica un poco al final.' },
-    { origen: 'online', tienda: 'Amazon', enlace: 'https://www.amazon.es/', precio: 3.95, tier: 'C', repetiria: 'no', leche: 'mejor_con', existencias: 'no_queda', notas: 'Demasiado dulce. Sabe más a vainilla que a especias.' },
+  te('chai', { nombre: 'Chai', tipo: 'negro', sabor: 'Canela, cardamomo y jengibre' }, [
+    { tienda: 'Tienda del centro', tier: 'S', repetiria: 'si', leche: 'mejor_con', existencias: 'queda_poco', notas: 'La canela no tapa el té y el jengibre pica un poco al final.' },
+    { origen: 'online', tienda: 'Amazon', enlace: 'https://www.amazon.es/', tier: 'C', repetiria: 'no', leche: 'mejor_con', existencias: 'no_queda', notas: 'Demasiado dulce. Sabe más a vainilla que a especias.' },
   ])
-  te('rooibos', { nombre: 'Rooibos con vainilla', tipo: 'rooibos', sabor: 'Vainilla', teina: 'no' }, [
-    { tienda: 'Supermercado', precio: 1.8, tier: 'A', repetiria: 'si', leche: 'da_igual', existencias: 'no_queda', notas: 'Para por la noche.' },
+  te('rooibos', { nombre: 'Rooibos con vainilla', tipo: 'rooibos', sabor: 'Vainilla' }, [
+    { tienda: 'Supermercado', tier: 'A', repetiria: 'si', leche: 'da_igual', existencias: 'no_queda', notas: 'Para por la noche.' },
   ])
-  te('sencha', { nombre: 'Sencha', tipo: 'verde', teina: 'si' }, [{ tienda: 'Tienda del centro', precio: 5.2, tier: 'B', repetiria: 'depende', leche: 'mejor_sin', notas: 'Amarga si se deja de más.' }])
-  te('manzanilla', { nombre: 'Manzanilla con miel', tipo: 'manzanilla', teina: 'no' }, [{ tienda: 'Supermercado', precio: 1.2, tier: 'D', repetiria: 'no', leche: 'mejor_sin', notas: 'Demasiado dulce.' }])
-  te('earl', { nombre: 'Earl Grey', tipo: 'negro', sabor: 'Bergamota', teina: 'si' }, [{ tienda: 'Herbolario', marca: 'La Tetera', precio: 4.2, tier: 'B', repetiria: 'depende', leche: 'da_igual', notas: 'Bueno por la mañana. Por la tarde resulta perfumado de más.' }])
-  te('puerh', { nombre: 'Pu-erh', tipo: 'pu-erh', sabor: 'Tierra húmeda y madera', teina: 'poca' }, [{ tienda: 'Tienda del centro', tier: 'C', repetiria: 'depende', leche: 'mejor_sin', notas: 'Raro. Hay que darle otra oportunidad.' }])
-  te('frutos', { nombre: 'Frutos rojos', tipo: 'fruta', sabor: 'Hibisco y frambuesa', teina: 'no' }, [{ origen: 'online', tienda: 'Amazon', enlace: 'https://www.amazon.es/', tier: 'D', repetiria: 'no', notas: 'Huele muy bien y luego sabe a agua ácida.' }])
+  te('sencha', { nombre: 'Sencha', tipo: 'verde' }, [{ tienda: 'Tienda del centro', tier: 'B', repetiria: 'depende', leche: 'mejor_sin', notas: 'Amarga si se deja de más.' }])
+  te('manzanilla', { nombre: 'Manzanilla con miel', tipo: 'manzanilla' }, [{ tienda: 'Supermercado', tier: 'D', repetiria: 'no', leche: 'mejor_sin', notas: 'Demasiado dulce.' }])
+  te('earl', { nombre: 'Earl Grey', tipo: 'negro', sabor: 'Bergamota' }, [{ tienda: 'Herbolario', tier: 'B', repetiria: 'depende', leche: 'da_igual', notas: 'Bueno por la mañana. Por la tarde resulta perfumado de más.' }])
+  te('puerh', { nombre: 'Pu-erh', tipo: 'pu-erh', sabor: 'Tierra húmeda y madera' }, [{ tienda: 'Tienda del centro', tier: 'C', repetiria: 'depende', leche: 'mejor_sin', notas: 'Raro. Hay que darle otra oportunidad.' }])
+  te('frutos', { nombre: 'Frutos rojos', tipo: 'fruta', sabor: 'Hibisco y frambuesa' }, [{ origen: 'online', tienda: 'Amazon', enlace: 'https://www.amazon.es/', tier: 'D', repetiria: 'no', notas: 'Huele muy bien y luego sabe a agua ácida.' }])
   te('oolong', { nombre: 'Oolong', tipo: 'oolong' }, [{ origen: 'online', tienda: 'Amazon', enlace: 'https://www.amazon.es/', existencias: 'no_queda' }])
-  te('jazmin', { nombre: 'Verde con jazmín', tipo: 'verde', sabor: 'Floral', teina: 'si' }, [{ tienda: 'Tienda del centro', existencias: 'no_queda' }])
-  te('limon', { nombre: 'Agua con limón', tipo: 'agua', sabor: 'Cítrico', teina: 'no' }, [
+  te('jazmin', { nombre: 'Verde con jazmín', tipo: 'verde', sabor: 'Floral' }, [{ tienda: 'Tienda del centro', existencias: 'no_queda' }])
+  te('limon', { nombre: 'Agua con limón', tipo: 'agua', sabor: 'Cítrico' }, [
     { origen: 'casera', nombre: 'Con jengibre', tier: 'A', repetiria: 'si', notas: 'Reconforta mucho, pero con más jengibre pica demasiado.', ingredientes: [{ nombre: 'Limón', cantidad: '1/2' }, { nombre: 'Jengibre', cantidad: '3 rodajas' }, { nombre: 'Agua', cantidad: '500 ml' }], preparacion: 'Agua caliente, sin que llegue a hervir, y reposar tapado.', tiempo: '10 minutos', servir: 'caliente' },
     { origen: 'casera', nombre: 'Con menta', tier: 'B', repetiria: 'si', notas: 'La más refrescante. Sin azúcar está mejor.', ingredientes: [{ nombre: 'Limón', cantidad: '1' }, { nombre: 'Menta', cantidad: '6 hojas' }, { nombre: 'Agua', cantidad: '1 l' }], preparacion: 'Todo en frío, a la nevera.', tiempo: '2 horas', servir: 'fria' },
   ])

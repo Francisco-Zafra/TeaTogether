@@ -89,7 +89,7 @@ export function TierList({ cuerpo }: { cuerpo: RefObject<HTMLElement | null> }) 
             const nombre = tes.find(t => t.id === v.teId)?.nombre ?? ''
             return <button key={v.id} type="button" data-version={v.id} aria-label={`${nombre}, ${titulo(v)}`} className={`${a?.id === v.id ? 'cogida' : ''} ${a?.destino?.antes === v.id ? 'aparta' : ''}`}
               onPointerDown={e => coger(e, v.id)} onContextMenu={e => e.preventDefault()} onClick={() => { if (!movido.current) ir({ p: 'ficha', te: v.teId }) }}>
-              <Cuadro foto={v.miniatura} tipo={tipoDe(v)} /><strong>{nombre}</strong><small>{titulo(v)}</small>
+              <Cuadro foto={v.miniatura} tipo={tipoDe(v)} /><strong>{nombre}</strong>
             </button>
           })}</div>
         </div>

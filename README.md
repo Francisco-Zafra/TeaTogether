@@ -22,7 +22,7 @@ React + Vite y Firebase (Auth y Firestore, plan gratuito). Se publica sola en Gi
 
 | Ruta | Qué guarda |
 | --- | --- |
-| `tes/{id}` | Nombre, tipo, sabor y teína |
+| `tes/{id}` | Nombre, tipo y sabor |
 | `versiones/{id}` | Cada té de un sitio o hecho en casa: compra o receta, tier, notas, si queda y miniatura |
 | `fotos/{idVersion}` | La foto grande, que solo se pide al abrir la ficha |
 | `ajustes/compartidos` | Los tipos de té |
@@ -36,5 +36,5 @@ React + Vite y Firebase (Auth y Firestore, plan gratuito). Se publica sola en Gi
 - `lib/acciones.ts`: todo lo que se puede hacer (crear, editar, borrar, mover de tier, comprado, tipos).
 - `lib/lista.ts`: pantalla Tés, buscador y filtros.
 - `lib/versiones.ts`: tier list, Reponer, avisos de té repetido y validación.
-- `lib/texto.ts`: precios y enlaces. `lib/foto.ts`: compresión.
+- `lib/texto.ts`: búsqueda y enlaces. `lib/foto.ts`: compresión.
 - `recursos/iconos.py`: dibuja el logo y genera los iconos.

@@ -22,12 +22,12 @@ export function Tes() {
   </div>
   return <>
     <label className="buscador"><Icono que="buscar" t={20} /><input type="search" aria-label="Buscar un té" placeholder="Buscar un té" enterKeyHint="search" value={f.texto} onChange={e => poner({ ...f, texto: e.target.value })} /></label>
-    <BarraFiltros cuales={['tipos', 'leche', 'existencias', 'teina', 'origen']} f={f} poner={poner} tipos={tipos} />
+    <BarraFiltros cuales={['tipos', 'leche', 'existencias', 'origen']} f={f} poner={poner} tipos={tipos} />
     <ul className="lista">{lista.map(x => {
       const tipo = tipos.find(t => t.id === x.te.tipo) ?? SIN_TIPO, n = x.versiones.length
       return <li key={x.te.id}><button type="button" onClick={() => ir({ p: 'ficha', te: x.te.id })}>
         <Cuadro foto={x.miniatura} tipo={tipo} />
-        <span className="datos"><strong>{x.te.nombre}</strong><span>{tipo.nombre}{n > 1 && `, ${n} versiones`}</span>
+        <span className="datos"><strong>{x.te.nombre}</strong><span className="de-tipo"><i className="cuenco" style={{ background: tipo.color }} />{tipo.nombre}{n > 1 && `, ${n} versiones`}</span>
           {x.existencias ? <span className={x.existencias === 'queda' ? '' : 'falta'}>{nombreExistencias(x.existencias)}</span> : n > 0 && x.versiones.every(esCasera) && <span>Casera</span>}</span>
         <Letra v={x.versiones[0]} />
       </button></li>

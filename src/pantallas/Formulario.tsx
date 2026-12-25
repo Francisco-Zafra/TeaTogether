@@ -5,10 +5,10 @@ import { añadirVersion, borrarTe, borrarVersion, crearTe, editarTe, editarVersi
 import { prepararFoto } from '../lib/foto'
 import { ir, ponerGuardia, volver } from '../lib/nav'
 import type { Foto } from '../lib/operaciones'
-import { leerEnlace, leerPrecio, tiendaDe } from '../lib/texto'
+import { leerEnlace } from '../lib/texto'
 import { SIN_TIPO } from '../lib/tiposTe'
 import { conMismoEnlace, erroresTe, parecidos, TE_VACIO, VERSION_VACIA } from '../lib/versiones'
-import { Campo, EXISTENCIAS, Opciones, Pregunta, Taza, TEINA, Volver } from '../ui/base'
+import { Campo, EXISTENCIAS, Opciones, Pregunta, Taza, Volver } from '../ui/base'
 import { Icono } from '../ui/iconos'
 
 const ORIGENES: [Origen, string][] = [['fisica', 'Tienda'], ['online', 'Online'], ['casera', 'Casera']]
@@ -30,7 +30,7 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
   const [te, setTe] = useState<DatosTe>(inicial.te ?? TE_VACIO), [d, setD] = useState(inicial.d)
   /** Té al que se añade la versión; null si es nuevo. */
   const [unido, setUnido] = useState(version ? null : inicial.te ?? null)
-  const [precio, setPrecio] = useState(d.precio === null ? '' : d.precio.toFixed(2).replace('.', ',')), [enlace, setEnlace] = useState(d.enlace ?? '')
+  const [enlace, setEnlace] = useState(d.enlace ?? '')
   const [foto, setFoto] = useState<Foto | null | undefined>(undefined), [preparando, setPreparando] = useState(false)
   const [distintos, setDistintos] = useState<string[]>([]), [tocado, setTocado] = useState(false), [pregunta, setPregunta] = useState<'salir' | 'borrar' | null>(null)
   const guardada = useFoto(version)
@@ -46,12 +46,11 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
   const tipo = tipos.find(t => t.id === (unido ?? te).tipo) ?? SIN_TIPO
   const hermanas = version ? versiones.filter(v => v.teId === version.teId).length : 0
   const parecido = !version && !unido ? parecidos(te.nombre, tes).find(t => !distintos.includes(t.id)) : undefined
-  const enlaceLimpio = leerEnlace(enlace), precioLeido = leerPrecio(precio)
+  const enlaceLimpio = leerEnlace(enlace)
   const malEnlace = online && enlace.trim() && !enlaceLimpio ? 'Pega un enlace que empiece por https://' : null
-  const malPrecio = !casera && precioLeido === undefined ? 'Escríbelo así: 4,50' : null
   const repetido = online && enlaceLimpio ? conMismoEnlace(enlaceLimpio, versiones, version?.id) : undefined
   const falta = unido ? [] : Object.keys(erroresTe(te))
-  const aviso = falta.length ? `Falta ${falta.map(x => `el ${x}`).join(' y ')}` : malEnlace ? 'Revisa el enlace' : malPrecio ? 'Revisa el precio' : preparando ? 'Preparando la foto…' : ''
+  const aviso = falta.length ? `Falta ${falta.map(x => `el ${x}`).join(' y ')}` : malEnlace ? 'Revisa el enlace' : preparando ? 'Preparando la foto…' : ''
   const vista = foto === undefined ? guardada ?? version?.miniatura ?? null : foto?.grande ?? null
 
   async function elegirFoto(f: File | undefined) {
@@ -62,14 +61,15 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
   }
   function guardar() {
     if (aviso) return
-    const datos: DatosVersion = { ...d, precio: precioLeido ?? null, enlace: enlaceLimpio }
+    const datos: DatosVersion = { ...d, enlace: enlaceLimpio }
     ponerGuardia(null)
     if (version) { if (inicial.te) editarTe(inicial.te, te); editarVersion(version, datos, foto); volver() }
     else if (unido) { añadirVersion(unido.id, datos, foto ?? null); if (idTe) volver(); else ir({ p: 'ficha', te: unido.id }, true) }
     else ir({ p: 'ficha', te: crearTe(te, datos, foto ?? null) }, true)
   }
   const cambiaIngrediente = (n: number, p: Partial<typeof LINEA_VACIA>) => cambia({ ingredientes: d.ingredientes.map((x, i) => i === n ? { ...x, ...p } : x) })
-  const texto = (t: string, k: 'marca' | 'tienda' | 'nombre' | 'tiempo', ejemplo = '') => <Campo titulo={t}>{id => <input id={id} value={d[k]} placeholder={ejemplo} onChange={e => cambia({ [k]: e.target.value })} />}</Campo>
+  const texto = (t: string, k: 'tienda' | 'nombre' | 'tiempo', ejemplo = '') => <Campo titulo={t}>{id => <input id={id} value={d[k]} placeholder={ejemplo} onChange={e => cambia({ [k]: e.target.value })} />}</Campo>
+  const notas = <Campo titulo="Notas">{id => <Largo id={id} valor={d.notas} ejemplo="Por qué le gusta o por qué no" poner={notas => cambia({ notas })} />}</Campo>
 
   return <>
     <header className="cabecera corta"><Volver al={volver} /><h1>{version ? 'Editar' : 'Añadir'}</h1></header>
@@ -90,8 +90,7 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
         <div className="fila"><button type="button" className="texto" onClick={() => setUnido(parecido)}>Sí, otra versión</button><button type="button" className="texto" onClick={() => setDistintos(l => [...l, parecido.id])}>No, es otro té</button></div></div>}
       {!unido && <>
         <div className="campo"><span className="titulo">Tipo</span><Opciones que="Tipo" extra="tipos" valor={te.tipo} poner={t => t && cambiaTe({ tipo: t })} ops={tipos.map(t => [t.id, <><i className="cuenco" style={{ background: t.color }} />{t.nombre}</>] as const)} /></div>
-        <div className="campo"><span className="titulo">Teína</span><Opciones que="Teína" soltar valor={te.teina} poner={teina => cambiaTe({ teina })} ops={TEINA} /></div>
-        {hermanas > 1 && <p className="nota">Nombre, sabor, tipo y teína cambian en las {hermanas} versiones.</p>}
+        {hermanas > 1 && <p className="nota">Nombre, sabor y tipo cambian en las {hermanas} versiones.</p>}
       </>}
       <hr />
       {casera ? <>
@@ -102,22 +101,21 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
           <button type="button" className="texto" onClick={() => cambia({ ingredientes: [...d.ingredientes, LINEA_VACIA] })}>Añadir ingrediente</button></div>
         <Campo titulo="Preparación">{id => <Largo id={id} valor={d.preparacion} poner={preparacion => cambia({ preparacion })} />}</Campo>
         <div className="dos">{texto('Tiempo', 'tiempo', '10 minutos')}<div className="campo"><span className="titulo">Se toma</span><Opciones que="Se toma" soltar valor={d.servir} poner={servir => cambia({ servir })} ops={[['caliente', 'Caliente'], ['fria', 'Fría']]} /></div></div>
+        {notas}
       </> : <>
-        {online && <Campo titulo="Enlace" error={malEnlace}>{(id, malo) => <input id={id} type="url" inputMode="url" aria-describedby={malo} value={enlace} placeholder="Pégalo aquí" onChange={e => { setTocado(true); setEnlace(e.target.value) }}
-          onBlur={() => { if (enlaceLimpio) { setEnlace(enlaceLimpio); if (!d.tienda) cambia({ tienda: tiendaDe(enlaceLimpio) }) } }} />}</Campo>}
+        {online && <Campo titulo="Enlace" error={malEnlace}>{(id, malo) => <input id={id} type="url" inputMode="url" aria-describedby={malo} value={enlace} placeholder="Pégalo aquí" onChange={e => { cambia({ tienda: '' }); setEnlace(e.target.value) }} onBlur={() => { if (enlaceLimpio) setEnlace(enlaceLimpio) }} />}</Campo>}
         {repetido && <p className="nota">Ese enlace ya está en {tes.find(t => t.id === repetido.teId)?.nombre}.</p>}
-        {texto('Tienda', 'tienda')}
-        <div className="dos">{texto('Marca', 'marca')}<Campo titulo="Precio (€)" error={malPrecio}>{(id, malo) => <input id={id} inputMode="decimal" aria-describedby={malo} value={precio} onChange={e => { setTocado(true); setPrecio(e.target.value) }} />}</Campo></div>
+        {!online && texto('Tienda', 'tienda')}
+        {notas}
         <div className="campo"><span className="titulo">En casa</span><Opciones que="En casa" extra="repartidas" roja valor={d.existencias} poner={e => e && cambia({ existencias: e })} ops={EXISTENCIAS} /></div>
       </>}
       <hr />
       <h2>¿Qué tal está?</h2>
       <div role="group" aria-label="Tier" className="tiers"><button type="button" aria-pressed={!d.tier} onClick={() => cambia({ tier: null })}>Sin probar</button>{TIERS.map(t => <button key={t} type="button" aria-pressed={d.tier === t} className={`letra t${t}`} onClick={() => cambia({ tier: t })}>{t}</button>)}</div>
-      {(d.tier || d.repetiria || d.leche || d.notas) && <>
+      {(d.tier || d.repetiria || d.leche) && <>
         <div className="campo linea"><span className="titulo">¿Lo repetiría?</span><Opciones que="¿Lo repetiría?" extra="repartidas" soltar valor={d.repetiria} poner={repetiria => cambia({ repetiria })} ops={REPETIR} /></div>
         <div className="campo linea"><span className="titulo">Leche</span><Opciones que="Leche" extra="repartidas" soltar valor={d.leche} poner={leche => cambia({ leche })} ops={LECHE} /></div>
       </>}
-      <Campo titulo="Notas">{id => <Largo id={id} valor={d.notas} ejemplo="Por qué le gusta o por qué no" poner={notas => cambia({ notas })} />}</Campo>
       {version && <button type="button" className="texto suave" onClick={() => setPregunta('borrar')}>{hermanas > 1 ? 'Borrar esta versión' : 'Borrar té'}</button>}
     </form></main>
     <footer className="guardar"><span role="status">{aviso}</span><button type="submit" form="te" className="boton" disabled={!!aviso}>Guardar</button></footer>

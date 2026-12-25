@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Te, Version } from './tipos'
-import { claves, leerEnlace, leerPrecio, normalizar, tiendaDe } from './texto'
+import { claves, leerEnlace, normalizar, tiendaDe } from './texto'
 import { conMismoEnlace, deMejorAPeor, detalle, erroresTe, leerTe, leerVersion, limpiarVersion, mover, opinion, parecidos, reponer, siguienteExistencias, TE_VACIO, tierList, titulo, VERSION_VACIA } from './versiones'
 import { fichaDe, filtrarVersiones, listaTes, SIN_FILTROS, type Filtros } from './lista'
 import { tinta } from './color'
@@ -20,10 +20,6 @@ describe('texto', () => {
     expect(claves('Infusión de limón')).toEqual(['limon'])
     expect(claves('Té')).toEqual(['te'])
   })
-  it('lee precios a la española', () => {
-    expect(['4,50 €', '3', '2.9', ''].map(leerPrecio)).toEqual([4.5, 3, 2.9, null])
-    expect(['abc', '1,234', '-2'].map(leerPrecio)).toEqual([undefined, undefined, undefined])
-  })
   it('limpia enlaces y rechaza lo que no es web', () => {
     expect(leerEnlace('Mira esto https://www.amazon.es/Te-Chai/dp/B00ABCDEF1/ref=sr_1?tag=x&th=1')).toBe('https://www.amazon.es/dp/B00ABCDEF1')
     expect(leerEnlace('https://tienda.com/te?id=3&utm_source=a.')).toBe('https://tienda.com/te?id=3')
@@ -42,9 +38,9 @@ describe('formularios', () => {
     expect(erroresTe({ ...TE_VACIO, nombre: 'Chai', tipo: 'negro' })).toEqual({})
   })
   it('al pasar a casera no quedan restos de compra, ni al revés', () => {
-    const mezcla = { ...VERSION_VACIA, marca: 'X', tienda: 'Y', precio: 3, enlace: 'https://a.es/', ingredientes: [{ nombre: ' Limón ', cantidad: '1' }, { nombre: ' ', cantidad: '2' }], tiempo: '5 minutos' }
-    expect(limpiarVersion({ ...mezcla, origen: 'casera' })).toMatchObject({ marca: '', tienda: '', precio: null, enlace: null, existencias: null, tiempo: '5 minutos', ingredientes: [{ nombre: 'Limón', cantidad: '1' }] })
-    expect(limpiarVersion({ ...mezcla, origen: 'fisica' })).toMatchObject({ marca: 'X', precio: 3, enlace: null, ingredientes: [], tiempo: '', existencias: 'queda' })
+    const mezcla = { ...VERSION_VACIA, tienda: 'Y', enlace: 'https://a.es/', ingredientes: [{ nombre: ' Limón ', cantidad: '1' }, { nombre: ' ', cantidad: '2' }], tiempo: '5 minutos' }
+    expect(limpiarVersion({ ...mezcla, origen: 'casera' })).toMatchObject({ tienda: '', enlace: null, existencias: null, tiempo: '5 minutos', ingredientes: [{ nombre: 'Limón', cantidad: '1' }] })
+    expect(limpiarVersion({ ...mezcla, origen: 'fisica' })).toMatchObject({ tienda: 'Y', enlace: null, ingredientes: [], tiempo: '', existencias: 'queda' })
     expect(limpiarVersion({ ...mezcla, origen: 'online', tienda: '' }).tienda).toBe('a.es')
   })
   it('avisa de tés parecidos, el igual primero', () => {
@@ -54,9 +50,9 @@ describe('formularios', () => {
     expect(conMismoEnlace('https://a.es/', [v('x', { enlace: 'https://a.es/' })], 'x')).toBeUndefined()
   })
   it('nombra las versiones sin repetir', () => {
-    const vs = [v('a', { marca: 'Una', tienda: 'Amazon', precio: 2 }), v('b', { marca: 'X', tienda: 'X' }), v('c', { origen: 'casera', tiempo: '2 horas', servir: 'fria' }), v('d', { origen: 'casera', nombre: 'Con menta' }), v('e')]
-    expect(vs.map(titulo)).toEqual(['Amazon', 'X', 'Casera', 'Con menta', 'Tienda física'])
-    expect(vs.map(x => detalle(x).replace(/\u00a0/g, ' '))).toEqual(['Una, 2,00 €', '', '2 horas, fría', 'Casera', ''])
+    const vs = [v('a', { origen: 'online', tienda: 'Amazon' }), v('b', { tienda: 'X', nombre: 'Verano' }), v('c', { origen: 'casera', tiempo: '2 horas', servir: 'fria' }), v('d', { origen: 'casera', nombre: 'Con menta' }), v('e')]
+    expect(vs.map(titulo)).toEqual(['Amazon', 'Verano', 'Casera', 'Con menta', 'Tienda física'])
+    expect(vs.map(detalle)).toEqual(['Online', 'Tienda física, X', '2 horas, fría', 'Casera', ''])
     expect([opinion(v('a', { repetiria: 'si', leche: 'mejor_con' })), opinion(v('a', { leche: 'da_igual' })), opinion(v('a'))]).toEqual(['Lo repetiría, mejor con leche', 'Con leche o sin ella', ''])
   })
 })
@@ -109,7 +105,7 @@ describe('reponer', () => {
 })
 
 describe('lista de tés', () => {
-  const tes = [te('t1', { nombre: 'Sencha' }), te('t2', { nombre: 'Chai', tipo: 'negro', teina: 'si' }), te('t3', { nombre: 'Árbol' })]
+  const tes = [te('t1', { nombre: 'Sencha' }), te('t2', { nombre: 'Chai', tipo: 'negro' }), te('t3', { nombre: 'Árbol' })]
   const vs = [
     v('1', { teId: 't2', tier: 'C', leche: 'mejor_con', existencias: 'no_queda', tienda: 'Amazon', miniatura: 'foto' }), v('2', { teId: 't2', tier: 'S', leche: 'mejor_sin', existencias: 'queda' }),
     v('3', { teId: 't1', leche: 'da_igual', existencias: 'queda_poco' }), v('4', { teId: 't3', origen: 'casera', existencias: null, ingredientes: [{ nombre: 'Limón', cantidad: '' }] }),
@@ -124,7 +120,6 @@ describe('lista de tés', () => {
     expect(nombres()).toEqual(['Árbol', 'Chai', 'Sencha'])
     expect(nombres({ tipos: ['negro'] })).toEqual(['Chai'])
     expect(nombres({ leche: 'con' })).toEqual(['Chai', 'Sencha'])
-    expect(nombres({ teina: ['si'] })).toEqual(['Chai'])
     expect(nombres({ origen: 'casero' })).toEqual(['Árbol'])
   })
   it('las condiciones las tiene que cumplir la misma versión', () => expect(nombres({ leche: 'con', existencias: ['queda'] })).toEqual([]))

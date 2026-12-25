@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import type { TipoTe } from '../lib/tipos'
 import type { Filtros } from '../lib/lista'
-import { EXISTENCIAS, Opciones, TEINA } from '../ui/base'
+import { EXISTENCIAS, Opciones } from '../ui/base'
 import { Icono } from '../ui/iconos'
 
-type Cual = 'tipos' | 'leche' | 'existencias' | 'teina' | 'origen'
-const NOMBRE: Record<Cual, string> = { tipos: 'Tipo', leche: 'Leche', existencias: 'Queda', teina: 'Teína', origen: 'Origen' }
+type Cual = 'tipos' | 'leche' | 'existencias' | 'origen'
+const NOMBRE: Record<Cual, string> = { tipos: 'Tipo', leche: 'Leche', existencias: 'Queda', origen: 'Origen' }
 
 export function BarraFiltros({ cuales, f, poner, tipos }: { cuales: Cual[]; f: Filtros; poner: (f: Filtros) => void; tipos: TipoTe[] }) {
   const [abierto, setAbierto] = useState<Cual | null>(null)
   const ops: Record<Cual, readonly (readonly [string, string])[]> = {
-    tipos: tipos.map(t => [t.id, t.nombre] as const), leche: [['con', 'Con leche'], ['sin', 'Sin leche']], existencias: EXISTENCIAS, teina: TEINA, origen: [['comprado', 'Comprado'], ['casero', 'Casero']],
+    tipos: tipos.map(t => [t.id, t.nombre] as const), leche: [['con', 'Con leche'], ['sin', 'Sin leche']], existencias: EXISTENCIAS, origen: [['comprado', 'Comprado'], ['casero', 'Casero']],
   }
   const puestos = (c: Cual) => { const v = f[c]; return Array.isArray(v) ? v as string[] : v ? [v] : [] }
   const cambiar = (c: Cual, v: string | null) => {

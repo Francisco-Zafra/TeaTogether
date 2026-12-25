@@ -8,15 +8,6 @@ export function claves(nombre: string): string[] {
   return utiles.length ? utiles : todas
 }
 
-/** "4,50 €" → 4.5 · vacío → null · si no se entiende → undefined */
-export function leerPrecio(s: string): number | null | undefined {
-  const t = s.replace(/€|\s/g, '').replace(',', '.')
-  if (!t) return null
-  return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : undefined
-}
-const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
-export const escribirPrecio = (n: number) => euros.format(n)
-
 /** Saca el enlace de lo que se pegue (también del texto que comparte Amazon) y le quita el rastreo. Solo http(s). */
 export function leerEnlace(s: string): string | null {
   const m = s.match(/https?:\/\/[^\s<>"]+/i)?.[0] ?? (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s.trim()) ? 'https://' + s.trim() : null)

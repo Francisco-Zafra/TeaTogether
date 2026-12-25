@@ -6,7 +6,7 @@ import { ir, volver } from '../lib/nav'
 import { fichaDe } from '../lib/lista'
 import { SIN_TIPO } from '../lib/tiposTe'
 import { detalle, esCasera, opinion, titulo } from '../lib/versiones'
-import { Enlace, EXISTENCIAS, Letra, Opciones, Pregunta, Taza, TEINA, Volver } from '../ui/base'
+import { Enlace, EXISTENCIAS, Letra, Opciones, Pregunta, Taza, Volver } from '../ui/base'
 import { Icono } from '../ui/iconos'
 
 export function Ficha({ id }: { id: string }) {
@@ -17,8 +17,8 @@ export function Ficha({ id }: { id: string }) {
   // Recién creado tarda un instante en llegar; si no llega, es que lo han borrado.
   useEffect(() => { if (te) return; const r = setTimeout(() => setPerdido(true), 1500); return () => clearTimeout(r) }, [te])
   if (!te) return perdido ? <div className="mensaje arriba"><h2>Este té ya no está</h2><button type="button" className="texto" onClick={volver}>Volver</button></div> : null
-  const tipo = tipos.find(t => t.id === te.tipo) ?? SIN_TIPO, teina = TEINA.find(t => t[0] === te.teina)?.[1].toLowerCase()
-  const linea = [[tipo.nombre, teina].filter(Boolean).join(', '), te.sabor].filter(Boolean).join('. ')
+  const tipo = tipos.find(t => t.id === te.tipo) ?? SIN_TIPO
+  const linea = [tipo.nombre, te.sabor].filter(Boolean).join('. ')
   return <article className="ficha">
     <header style={{ background: tipo.color, color: tinta(tipo.color) }}>
       <div className="portada">
