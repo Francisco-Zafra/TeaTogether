@@ -3,8 +3,6 @@
 PWA para llevar el registro de los tés de casa: cuáles gustan, por qué, dónde se compran y cuáles faltan.
 React + Vite y Firebase (Auth y Firestore, plan gratuito). Se publica sola en GitHub Pages al subir a `main`.
 
-**Estado:** lógica terminada; `src/App.tsx` es una vista provisional hasta que llegue el diseño.
-
 ## Puesta en marcha (una vez)
 
 1. **Auth** (consola de Firebase): activa solo Google. En *Dominios autorizados* deja `localhost` y `francisco-zafra.github.io`.
@@ -29,10 +27,14 @@ React + Vite y Firebase (Auth y Firestore, plan gratuito). Se publica sola en Gi
 | `fotos/{idVersion}` | La foto grande, que solo se pide al abrir la ficha |
 | `ajustes/compartidos` | Los tipos de té |
 
-## Para montar las pantallas
+## Código
+
+- `pantallas/`: una por fichero. `ui/`: piezas comunes, iconos y estilos.
+- `lib/nav.ts`: pantallas sobre el historial, para que el botón Atrás del móvil funcione.
 
 - `lib/almacen.ts`: estado (`useApp`), foto grande (`useFoto`), entrar y salir.
 - `lib/acciones.ts`: todo lo que se puede hacer (crear, editar, borrar, mover de tier, comprado, tipos).
 - `lib/lista.ts`: pantalla Tés, buscador y filtros.
 - `lib/versiones.ts`: tier list, Reponer, avisos de té repetido y validación.
 - `lib/texto.ts`: precios y enlaces. `lib/foto.ts`: compresión.
+- `recursos/iconos.py`: dibuja el logo y genera los iconos.

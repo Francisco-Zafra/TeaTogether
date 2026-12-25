@@ -12,6 +12,8 @@
     "test:reglas": "firebase emulators:exec --only firestore --project demo-teatogether \"vitest run pruebas\""
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "^6.0.0",
+    "@fontsource/zen-kaku-gothic-new": "^6.0.0",
     "firebase": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Te, Version } from './tipos'
 import { claves, leerEnlace, leerPrecio, normalizar, tiendaDe } from './texto'
-import { conMismoEnlace, deMejorAPeor, erroresTe, etiqueta, leerTe, leerVersion, limpiarVersion, mover, parecidos, reponer, siguienteExistencias, TE_VACIO, tierList, VERSION_VACIA } from './versiones'
+import { conMismoEnlace, deMejorAPeor, detalle, erroresTe, leerTe, leerVersion, limpiarVersion, mover, opinion, parecidos, reponer, siguienteExistencias, TE_VACIO, tierList, titulo, VERSION_VACIA } from './versiones'
 import { fichaDe, filtrarVersiones, listaTes, SIN_FILTROS, type Filtros } from './lista'
+import { tinta } from './color'
 import { añadirTipo, editarTipo, quitarTipo, TIPOS_INICIALES } from './tiposTe'
 import { opsBorrarTe, opsEditarTe, opsEditarVersion, opsNuevoTe } from './operaciones'
 
@@ -41,9 +42,9 @@ describe('formularios', () => {
     expect(erroresTe({ ...TE_VACIO, nombre: 'Chai', tipo: 'negro' })).toEqual({})
   })
   it('al pasar a casera no quedan restos de compra, ni al revés', () => {
-    const mezcla = { ...VERSION_VACIA, marca: 'X', tienda: 'Y', precio: 3, enlace: 'https://a.es/', ingredientes: [{ nombre: ' Limón ', cantidad: '1' }, { nombre: ' ', cantidad: '2' }], minutos: 5 }
-    expect(limpiarVersion({ ...mezcla, origen: 'casera' })).toMatchObject({ marca: '', tienda: '', precio: null, enlace: null, existencias: null, minutos: 5, ingredientes: [{ nombre: 'Limón', cantidad: '1' }] })
-    expect(limpiarVersion({ ...mezcla, origen: 'fisica' })).toMatchObject({ marca: 'X', precio: 3, enlace: null, ingredientes: [], minutos: null, existencias: 'queda' })
+    const mezcla = { ...VERSION_VACIA, marca: 'X', tienda: 'Y', precio: 3, enlace: 'https://a.es/', ingredientes: [{ nombre: ' Limón ', cantidad: '1' }, { nombre: ' ', cantidad: '2' }], tiempo: '5 minutos' }
+    expect(limpiarVersion({ ...mezcla, origen: 'casera' })).toMatchObject({ marca: '', tienda: '', precio: null, enlace: null, existencias: null, tiempo: '5 minutos', ingredientes: [{ nombre: 'Limón', cantidad: '1' }] })
+    expect(limpiarVersion({ ...mezcla, origen: 'fisica' })).toMatchObject({ marca: 'X', precio: 3, enlace: null, ingredientes: [], tiempo: '', existencias: 'queda' })
     expect(limpiarVersion({ ...mezcla, origen: 'online', tienda: '' }).tienda).toBe('a.es')
   })
   it('avisa de tés parecidos, el igual primero', () => {
@@ -52,8 +53,11 @@ describe('formularios', () => {
     expect(parecidos('', tes)).toEqual([])
     expect(conMismoEnlace('https://a.es/', [v('x', { enlace: 'https://a.es/' })], 'x')).toBeUndefined()
   })
-  it('nombra las versiones', () => {
-    expect([v('a', { marca: 'Una', tienda: 'Amazon' }), v('b', { marca: 'X', tienda: 'X' }), v('c', { origen: 'casera' }), v('d', { nombre: 'Con menta', marca: 'X' })].map(etiqueta)).toEqual(['Una · Amazon', 'X', 'Casera', 'Con menta'])
+  it('nombra las versiones sin repetir', () => {
+    const vs = [v('a', { marca: 'Una', tienda: 'Amazon', precio: 2 }), v('b', { marca: 'X', tienda: 'X' }), v('c', { origen: 'casera', tiempo: '2 horas', servir: 'fria' }), v('d', { origen: 'casera', nombre: 'Con menta' }), v('e')]
+    expect(vs.map(titulo)).toEqual(['Amazon', 'X', 'Casera', 'Con menta', 'Tienda física'])
+    expect(vs.map(x => detalle(x).replace(/\u00a0/g, ' '))).toEqual(['Una, 2,00 €', '', '2 horas, fría', 'Casera', ''])
+    expect([opinion(v('a', { repetiria: 'si', leche: 'mejor_con' })), opinion(v('a', { leche: 'da_igual' })), opinion(v('a'))]).toEqual(['Lo repetiría, mejor con leche', 'Con leche o sin ella', ''])
   })
 })
 
@@ -159,4 +163,9 @@ describe('lo que se guarda', () => {
   it('borrar un té se lleva sus versiones y fotos, y nada más', () => {
     expect(opsBorrarTe('t', [v('a'), v('b', { teId: 'otro' })]).map(o => o.ruta)).toEqual(['tes/t', 'versiones/a', 'fotos/a'])
   })
+})
+
+it('el texto se lee sobre cualquier color de té', () => {
+  expect(['#5e2c20', '#9c5a2b', '#b4472a', '#a33e5e', '#38332f'].map(tinta)).toEqual(Array(5).fill('#ffffff'))
+  expect(['#a9b56f', '#e3d59c', '#dfb545', '#b3cccb'].map(tinta)).toEqual(Array(4).fill('#24211c'))
 })

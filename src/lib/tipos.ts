@@ -5,8 +5,7 @@ export type Origen = 'fisica' | 'online' | 'casera'
 export type Repetiria = 'si' | 'no' | 'depende'
 export type Leche = 'mejor_con' | 'mejor_sin' | 'da_igual'
 export type Existencias = 'queda' | 'queda_poco' | 'no_queda'
-export type Formato = 'bolsita' | 'granel'
-export type Servir = 'caliente' | 'fria' | 'ambas'
+export type Servir = 'caliente' | 'fria'
 export interface Ingrediente { nombre: string; cantidad: string }
 
 /** Tipo de té. `color` es el de su infusión. */
@@ -45,12 +44,12 @@ export interface Version {
   enlace: string | null
   /** En euros. */
   precio: number | null
-  formato: Formato | null
   existencias: Existencias | null
   // Solo caseras
   ingredientes: Ingrediente[]
   preparacion: string
-  minutos: number | null
+  /** Como se diga: "10 minutos", "2 horas". */
+  tiempo: string
   servir: Servir | null
 }
 

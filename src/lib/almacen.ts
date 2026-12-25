@@ -5,6 +5,7 @@ import { leerTe, leerVersion } from './versiones'
 import { TIPOS_INICIALES } from './tiposTe'
 import { RUTA_AJUSTES, rutaFoto } from './operaciones'
 
+export interface Aviso { texto: string; deshacer?: () => void }
 export interface EstadoApp {
   fase: 'cargando' | 'fuera' | 'sinAcceso' | 'dentro'
   cuenta: Cuenta | null
@@ -13,10 +14,10 @@ export interface EstadoApp {
   versiones: Version[]
   tipos: TipoTe[]
   sinRed: boolean
-  mensaje: string | null
+  aviso: Aviso | null
 }
 const limpio = { tes: [], versiones: [], tipos: TIPOS_INICIALES }
-let estado: EstadoApp = { ...limpio, fase: 'cargando', cuenta: null, correoRechazado: '', sinRed: !navigator.onLine, mensaje: null }
+let estado: EstadoApp = { ...limpio, fase: 'cargando', cuenta: null, correoRechazado: '', sinRed: !navigator.onLine, aviso: null }
 
 const oyentes = new Set<() => void>()
 export const leer = () => estado
@@ -35,9 +36,10 @@ export function useFoto(v: Version | undefined): string | null | undefined {
 
 // ---------- Avisos cortos ----------
 let reloj = 0
-export function avisar(mensaje: string) {
-  fijar({ mensaje }); clearTimeout(reloj)
-  reloj = window.setTimeout(() => fijar({ mensaje: null }), 3500)
+export const cerrarAviso = () => { clearTimeout(reloj); fijar({ aviso: null }) }
+export function avisar(texto: string, deshacer?: () => void) {
+  clearTimeout(reloj); fijar({ aviso: { texto, deshacer } })
+  reloj = window.setTimeout(cerrarAviso, deshacer ? 6000 : 3500)
 }
 /** Para escrituras que se lanzan y siguen: si fallan, que se sepa. */
 export const intentar = (p: Promise<unknown>) => { p.catch(e => { console.error(e); avisar('No se ha podido guardar') }) }

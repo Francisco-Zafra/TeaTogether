@@ -1,11 +1,11 @@
 import { TIERS, type DatosTe, type DatosVersion, type Existencias, type Te, type Tier, type Version } from './tipos'
-import { claves, tiendaDe } from './texto'
+import { claves, escribirPrecio, tiendaDe } from './texto'
 
 export const TE_VACIO: DatosTe = { nombre: '', tipo: '', sabor: '', teina: null }
 export const VERSION_VACIA: DatosVersion = {
   origen: 'fisica', nombre: '', tier: null, repetiria: null, leche: null, notas: '',
-  marca: '', tienda: '', enlace: null, precio: null, formato: null, existencias: 'queda',
-  ingredientes: [], preparacion: '', minutos: null, servir: null,
+  marca: '', tienda: '', enlace: null, precio: null, existencias: 'queda',
+  ingredientes: [], preparacion: '', tiempo: '', servir: null,
 }
 
 /** De lo guardado a lo que usa la app: lo que falte se rellena. */
@@ -28,13 +28,13 @@ export function limpiarVersion(d: DatosVersion): DatosVersion {
     return {
       ...VERSION_VACIA, ...comun, existencias: null,
       ingredientes: d.ingredientes.map(i => ({ nombre: i.nombre.trim(), cantidad: i.cantidad.trim() })).filter(i => i.nombre),
-      preparacion: d.preparacion.trim(), minutos: d.minutos, servir: d.servir,
+      preparacion: d.preparacion.trim(), tiempo: d.tiempo.trim(), servir: d.servir,
     }
   }
   const enlace = d.origen === 'online' ? d.enlace : null
   return {
     ...VERSION_VACIA, ...comun, marca: d.marca.trim(), enlace, tienda: d.tienda.trim() || (enlace ? tiendaDe(enlace) : ''),
-    precio: d.precio, formato: d.formato, existencias: d.existencias ?? 'queda',
+    precio: d.precio, existencias: d.existencias ?? 'queda',
   }
 }
 
@@ -43,10 +43,20 @@ export function diferencias<T extends object>(antes: T, ahora: Partial<T>): Part
   return Object.fromEntries(Object.entries(ahora).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(antes[k as keyof T]))) as Partial<T>
 }
 
-/** Cómo se llama una versión junto a su té: "Con jengibre", "Yogi · Amazon", "Casera". */
-export function etiqueta(v: Version): string {
-  const sitio = [v.marca, v.tienda].filter((x, i, l) => x && l.indexOf(x) === i).join(' · ')
-  return v.nombre || sitio || (esCasera(v) ? 'Casera' : v.origen === 'online' ? 'Online' : 'Tienda')
+/** Cómo se llama una versión junto a su té: "Con jengibre", "Amazon", "Casera". */
+export const titulo = (v: Version) => v.nombre || (esCasera(v) ? 'Casera' : v.tienda || v.marca || (v.origen === 'online' ? 'Online' : 'Tienda física'))
+const TEMPERATURA = { caliente: 'caliente', fria: 'fría' }
+/** Lo demás, en una línea y sin repetir el título: "Casera, 2 horas, fría" · "Hornimans, 1,80 €". */
+export function detalle(v: Version): string {
+  const t = titulo(v)
+  const partes = esCasera(v) ? ['Casera', v.tiempo, v.servir ? TEMPERATURA[v.servir] : ''] : [v.tienda, v.marca, v.precio === null ? '' : escribirPrecio(v.precio)]
+  return partes.filter((p, i) => p && p !== t && partes.indexOf(p) === i).join(', ')
+}
+const REPETIRIA = { si: 'Lo repetiría', no: 'No lo repetiría', depende: 'Depende del día' }, LECHE = { mejor_con: 'mejor con leche', mejor_sin: 'mejor sin leche', da_igual: 'con leche o sin ella' }
+/** "Lo repetiría, mejor con leche" */
+export function opinion(v: Version): string {
+  const s = [v.repetiria && REPETIRIA[v.repetiria], v.leche && LECHE[v.leche]].filter(Boolean).join(', ')
+  return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
 /** Tés que ya están y podrían ser el mismo: "Chai" y "Té chai", "Earl Grey" y "Earl Grey de vainilla". */
