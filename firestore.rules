@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Los correos reales solo se ponen en la consola de Firebase, nunca en el repo.
+    function esDeCasa() {
+      return request.auth != null && request.auth.token.email_verified == true &&
+        request.auth.token.email in ['CORREO_FRAN', 'CORREO_ELENA'];
+    }
+    // Los dos ven y editan lo mismo. Todo lo que no esté aquí queda cerrado.
+    match /tes/{id}       { allow read, write: if esDeCasa(); }
+    match /versiones/{id} { allow read, write: if esDeCasa(); }
+    match /fotos/{id}     { allow read, write: if esDeCasa(); }
+    match /ajustes/{id}   { allow read, write: if esDeCasa(); }
+  }
+}
