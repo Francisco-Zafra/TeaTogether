@@ -54,13 +54,13 @@ export function Enlace({ a, children }: { a: string; children: ReactNode }) {
   return <a href={a} target="_blank" rel="noopener noreferrer">{children}</a>
 }
 
-/** Pregunta antes de seguir. Sin `alAceptar` solo informa. */
-export function Pregunta({ titulo, texto, si, suave, children, alAceptar, alCerrar }: { titulo: string; texto?: string; si: string; suave?: boolean; children?: ReactNode; alAceptar?: () => void; alCerrar: () => void }) {
+/** Pregunta antes de algo que no se puede deshacer. */
+export function Pregunta({ titulo, texto, si, alAceptar, alCerrar }: { titulo: string; texto?: string; si: string; alAceptar: () => void; alCerrar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
   return <dialog ref={ref} className="pregunta" onClose={alCerrar} onClick={e => { if (e.target === ref.current) ref.current.close() }}>
-    <div><h2>{titulo}</h2>{texto && <p>{texto}</p>}{children}
-      <div className="fila"><button type="button" className="texto" autoFocus onClick={() => ref.current?.close()}>{alAceptar ? 'Cancelar' : 'Cerrar'}</button>{alAceptar && <button type="button" className={`boton ${suave ? '' : 'peligro'}`} onClick={alAceptar}>{si}</button>}</div>
+    <div><h2>{titulo}</h2>{texto && <p>{texto}</p>}
+      <div className="fila"><button type="button" className="texto" autoFocus onClick={() => ref.current?.close()}>Cancelar</button><button type="button" className="boton peligro" onClick={alAceptar}>{si}</button></div>
     </div>
   </dialog>
 }

@@ -31,7 +31,7 @@ export function limpiarVersion(d: DatosVersion): DatosVersion {
       preparacion: d.preparacion.trim(), tiempo: d.tiempo.trim(), servir: d.servir,
     }
   }
-  const { enlace } = d
+  const enlace = d.origen === 'online' ? d.enlace : null
   return {
     ...VERSION_VACIA, ...comun, marca: d.marca.trim(), enlace, tienda: d.tienda.trim() || (enlace ? tiendaDe(enlace) : ''),
     precio: d.precio, existencias: d.existencias ?? 'queda',

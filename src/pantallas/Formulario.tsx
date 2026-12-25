@@ -47,9 +47,9 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
   const hermanas = version ? versiones.filter(v => v.teId === version.teId).length : 0
   const parecido = !version && !unido ? parecidos(te.nombre, tes).find(t => !distintos.includes(t.id)) : undefined
   const enlaceLimpio = leerEnlace(enlace), precioLeido = leerPrecio(precio)
-  const malEnlace = !casera && enlace.trim() && !enlaceLimpio ? 'Pega un enlace que empiece por https://' : null
+  const malEnlace = online && enlace.trim() && !enlaceLimpio ? 'Pega un enlace que empiece por https://' : null
   const malPrecio = !casera && precioLeido === undefined ? 'Escríbelo así: 4,50' : null
-  const repetido = !casera && enlaceLimpio ? conMismoEnlace(enlaceLimpio, versiones, version?.id) : undefined
+  const repetido = online && enlaceLimpio ? conMismoEnlace(enlaceLimpio, versiones, version?.id) : undefined
   const falta = unido ? [] : Object.keys(erroresTe(te))
   const aviso = falta.length ? `Falta ${falta.map(x => `el ${x}`).join(' y ')}` : malEnlace ? 'Revisa el enlace' : malPrecio ? 'Revisa el precio' : preparando ? 'Preparando la foto…' : ''
   const vista = foto === undefined ? guardada ?? version?.miniatura ?? null : foto?.grande ?? null
@@ -103,11 +103,10 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
         <Campo titulo="Preparación">{id => <Largo id={id} valor={d.preparacion} poner={preparacion => cambia({ preparacion })} />}</Campo>
         <div className="dos">{texto('Tiempo', 'tiempo', '10 minutos')}<div className="campo"><span className="titulo">Se toma</span><Opciones que="Se toma" soltar valor={d.servir} poner={servir => cambia({ servir })} ops={[['caliente', 'Caliente'], ['fria', 'Fría']]} /></div></div>
       </> : <>
-        {!online && texto('Tienda', 'tienda')}
-        <Campo titulo="Enlace" error={malEnlace}>{(id, malo) => <input id={id} type="url" inputMode="url" aria-describedby={malo} value={enlace} placeholder="Pégalo aquí" onChange={e => { setTocado(true); setEnlace(e.target.value) }}
-          onBlur={() => { if (enlaceLimpio) { setEnlace(enlaceLimpio); if (!d.tienda) cambia({ tienda: tiendaDe(enlaceLimpio) }) } }} />}</Campo>
+        {online && <Campo titulo="Enlace" error={malEnlace}>{(id, malo) => <input id={id} type="url" inputMode="url" aria-describedby={malo} value={enlace} placeholder="Pégalo aquí" onChange={e => { setTocado(true); setEnlace(e.target.value) }}
+          onBlur={() => { if (enlaceLimpio) { setEnlace(enlaceLimpio); if (!d.tienda) cambia({ tienda: tiendaDe(enlaceLimpio) }) } }} />}</Campo>}
         {repetido && <p className="nota">Ese enlace ya está en {tes.find(t => t.id === repetido.teId)?.nombre}.</p>}
-        {online && texto('Tienda', 'tienda')}
+        {texto('Tienda', 'tienda')}
         <div className="dos">{texto('Marca', 'marca')}<Campo titulo="Precio (€)" error={malPrecio}>{(id, malo) => <input id={id} inputMode="decimal" aria-describedby={malo} value={precio} onChange={e => { setTocado(true); setPrecio(e.target.value) }} />}</Campo></div>
         <div className="campo"><span className="titulo">En casa</span><Opciones que="En casa" extra="repartidas" roja valor={d.existencias} poner={e => e && cambia({ existencias: e })} ops={EXISTENCIAS} /></div>
       </>}

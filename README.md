@@ -37,5 +37,4 @@ React + Vite y Firebase (Auth y Firestore, plan gratuito). Se publica sola en Gi
 - `lib/lista.ts`: pantalla Tés, buscador y filtros.
 - `lib/versiones.ts`: tier list, Reponer, avisos de té repetido y validación.
 - `lib/texto.ts`: precios y enlaces. `lib/foto.ts`: compresión.
-- `lib/respaldo.ts` y `lib/archivo.ts`: importar y exportar tés en un archivo (Ajustes). Al importar, lo repetido se salta.
 - `recursos/iconos.py`: dibuja el logo y genera los iconos.
