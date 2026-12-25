@@ -16,10 +16,15 @@ export default defineConfig({
         description: 'Los tés de casa: cuáles gustan, por qué y cuáles faltan.',
         id: base, start_url: base, scope: base,
         display: 'standalone', orientation: 'portrait',
-        // Colores e iconos: pendientes del diseño.
-        theme_color: '#ffffff', background_color: '#ffffff', icons: [],
+        theme_color: '#f8f7f2', background_color: '#f8f7f2',
+        icons: [
+          { src: 'iconos/icono-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'iconos/icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'iconos/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'iconos/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], navigateFallback: base + 'index.html' },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,jpg}', 'assets/*-latin-*.woff2'], navigateFallback: base + 'index.html' },
     }),
   ],
 })
