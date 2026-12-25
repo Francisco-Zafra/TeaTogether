@@ -3,6 +3,7 @@ import type { Te, Version } from './tipos'
 import { claves, leerEnlace, leerPrecio, normalizar, tiendaDe } from './texto'
 import { conMismoEnlace, deMejorAPeor, detalle, erroresTe, leerTe, leerVersion, limpiarVersion, mover, opinion, parecidos, reponer, siguienteExistencias, TE_VACIO, tierList, titulo, VERSION_VACIA } from './versiones'
 import { fichaDe, filtrarVersiones, listaTes, SIN_FILTROS, type Filtros } from './lista'
+import { exportar, leerArchivo, opsImportar, planear } from './respaldo'
 import { tinta } from './color'
 import { añadirTipo, editarTipo, quitarTipo, TIPOS_INICIALES } from './tiposTe'
 import { opsBorrarTe, opsEditarTe, opsEditarVersion, opsNuevoTe } from './operaciones'
@@ -44,7 +45,7 @@ describe('formularios', () => {
   it('al pasar a casera no quedan restos de compra, ni al revés', () => {
     const mezcla = { ...VERSION_VACIA, marca: 'X', tienda: 'Y', precio: 3, enlace: 'https://a.es/', ingredientes: [{ nombre: ' Limón ', cantidad: '1' }, { nombre: ' ', cantidad: '2' }], tiempo: '5 minutos' }
     expect(limpiarVersion({ ...mezcla, origen: 'casera' })).toMatchObject({ marca: '', tienda: '', precio: null, enlace: null, existencias: null, tiempo: '5 minutos', ingredientes: [{ nombre: 'Limón', cantidad: '1' }] })
-    expect(limpiarVersion({ ...mezcla, origen: 'fisica' })).toMatchObject({ marca: 'X', precio: 3, enlace: null, ingredientes: [], tiempo: '', existencias: 'queda' })
+    expect(limpiarVersion({ ...mezcla, origen: 'fisica' })).toMatchObject({ marca: 'X', precio: 3, enlace: 'https://a.es/', ingredientes: [], tiempo: '', existencias: 'queda' })
     expect(limpiarVersion({ ...mezcla, origen: 'online', tienda: '' }).tienda).toBe('a.es')
   })
   it('avisa de tés parecidos, el igual primero', () => {
@@ -168,4 +169,36 @@ describe('lo que se guarda', () => {
 it('el texto se lee sobre cualquier color de té', () => {
   expect(['#5e2c20', '#9c5a2b', '#b4472a', '#a33e5e', '#38332f'].map(tinta)).toEqual(Array(5).fill('#ffffff'))
   expect(['#a9b56f', '#e3d59c', '#dfb545', '#b3cccb'].map(tinta)).toEqual(Array(4).fill('#24211c'))
+})
+
+describe('importar y exportar', () => {
+  const guardar = (ops: ReturnType<typeof opsImportar>) => {
+    const d = ops.flat().filter(o => o.op === 'poner'), de = (c: string) => d.filter(o => o.ruta.startsWith(c + '/')).map(o => ({ ...o.datos, id: o.ruta.split('/')[1] }))
+    return { tes: de('tes').map(leerTe), versiones: de('versiones').map(leerVersion), tipos: (de('ajustes')[0] as { tipos?: typeof TIPOS_INICIALES } | undefined)?.tipos }
+  }
+  const ids = () => { let n = 0; return () => `n${++n}` }
+  const tes = [te('a', { nombre: 'Chai', tipo: 'negro', teina: 'si' }), te('b', { nombre: 'Agua', tipo: 'raro' })], tipos = [...TIPOS_INICIALES, { id: 'raro', nombre: 'Raro', color: '#123456' }]
+  const vs = [v('1', { teId: 'a', tier: 'S', orden: 5, tienda: 'X', precio: 2 }), v('2', { teId: 'b', origen: 'casera', tier: 'S', orden: 1, existencias: null, ingredientes: [{ nombre: 'Limón', cantidad: '1' }] }), v('3', { teId: 'a', tier: 'S', orden: 0, tienda: 'Y' })]
+  const copia = leerArchivo(JSON.stringify(exportar(tes, vs, tipos, new Map())))!
+  it('una copia se recupera entera, con la tier list en su orden', () => {
+    const r = guardar(opsImportar(planear(copia, [], []), copia, TIPOS_INICIALES, [], new Map(), ids(), 1))
+    expect(r.tes.map(t => t.nombre).sort()).toEqual(['Agua', 'Chai'])
+    expect(r.tipos?.at(-1)).toMatchObject({ nombre: 'Raro', color: '#123456' })
+    expect(deMejorAPeor(r.versiones).map(x => x.tienda || 'casera')).toEqual(['Y', 'casera', 'X'])
+    expect(r.versiones.every(x => r.tes.some(t => t.id === x.teId))).toBe(true)
+  })
+  it('importar dos veces no duplica, y lo nuevo se une al té que ya está', () => {
+    expect(planear(copia, tes, vs).map(e => e.que)).toEqual(['repetida', 'repetida', 'repetida'])
+    const a = leerArchivo(JSON.stringify({ app: 'TeaTogether', tes: [{ nombre: 'Té chai', tipo: 'Negro', versiones: [{ tienda: 'Z' }] }] }))!, p = planear(a, tes, vs)
+    expect(p.map(e => e.que)).toEqual(['version'])
+    expect(guardar(opsImportar(p, a, tipos, vs, new Map(), ids(), 1)).versiones[0].teId).toBe('a')
+  })
+  it('no se fía del archivo', () => {
+    expect(['', '[]', '{"tes":[]}', 'null'].map(leerArchivo)).toEqual([null, null, null, null])
+    const a = leerArchivo(JSON.stringify({ app: 'TeaTogether', tes: [null, { nombre: 3 }, { nombre: 'X', id: 'z', teina: 'mucha', versiones: [{ origen: 'nada', tier: 'Z', precio: 'gratis', enlace: 'javascript:alert(1)', foto: 'https://espia.com/x.png', otra: 1 }] }] }))!
+    expect(a.tes).toHaveLength(1)
+    expect(a.tes[0]).toMatchObject({ teina: null, versiones: [{ origen: 'fisica', tier: null, precio: null, enlace: null, foto: null }] })
+    expect(a.tes[0]).not.toHaveProperty('id')
+    expect(a.tes[0].versiones[0]).not.toHaveProperty('otra')
+  })
 })
