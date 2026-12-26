@@ -12,12 +12,6 @@ export function Cuadro({ foto, tipo, taza }: { foto: string | null; tipo: TipoTe
 }
 export const suave = (color: string) => `color-mix(in srgb, ${color} 24%, var(--papel))`
 
-const NIVEL: Record<Existencias, string> = { queda: '86%', queda_poco: '46%', no_queda: '0%' }
-/** Taza de perfil: llena, a medias o vacía. */
-export function Nivel({ queda, color }: { queda: Existencias; color: string }) {
-  return <span className="nivel" aria-hidden="true"><i className="asa" /><i className="cuerpo"><i style={{ height: NIVEL[queda], background: color }} /></i><i className="plato" /></span>
-}
-
 export const Letra = ({ v }: { v: Version | undefined }) => v?.tier
   ? <span className={`letra t${v.tier}`} aria-label={`Tier ${v.tier}`}>{v.tier}</span>
   : <span className="sin-letra">Sin probar</span>

@@ -1,5 +1,5 @@
 import { TIERS, type DatosTe, type DatosVersion, type Existencias, type Te, type Tier, type Version } from './tipos'
-import { claves, tiendaDe } from './texto'
+import { claves, leerEnlace, tiendaDe } from './texto'
 
 export const TE_VACIO: DatosTe = { nombre: '', tipo: '', sabor: '' }
 export const VERSION_VACIA: DatosVersion = {
@@ -10,7 +10,11 @@ export const VERSION_VACIA: DatosVersion = {
 
 /** De lo guardado a lo que usa la app: lo que falte se rellena. */
 export const leerTe = (d: Partial<Te> & { id: string }): Te => ({ ...TE_VACIO, creadoEn: 0, ...d })
-export const leerVersion = (d: Partial<Version> & { id: string }): Version => ({ ...VERSION_VACIA, teId: '', orden: 0, miniatura: null, creadaEn: 0, ...d })
+export function leerVersion(d: Partial<Version> & { id: string }): Version {
+  const v = { ...VERSION_VACIA, teId: '', orden: 0, miniatura: null, creadaEn: 0, ...d }, enlace = /^https?:\/\//i.test(v.tienda.trim()) ? leerEnlace(v.tienda) : null
+  // Un enlace pegado en Tienda: se trata como lo que es.
+  return enlace ? { ...v, origen: 'online', enlace: v.enlace ?? enlace, tienda: tiendaDe(enlace) } : v
+}
 
 export const esCasera = (v: Pick<Version, 'origen'>) => v.origen === 'casera'
 

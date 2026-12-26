@@ -73,7 +73,7 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
     else ir({ p: 'ficha', te: crearTe(te, datos, foto ?? null, idNuevo) }, true)
   }
   const cambiaIngrediente = (n: number, p: Partial<typeof LINEA_VACIA>) => cambia({ ingredientes: d.ingredientes.map((x, i) => i === n ? { ...x, ...p } : x) })
-  const texto = (t: string, k: 'tienda' | 'nombre' | 'tiempo', ejemplo = '') => <Campo titulo={t}>{id => <input id={id} value={d[k]} placeholder={ejemplo} onChange={e => cambia({ [k]: e.target.value })} />}</Campo>
+  const texto = (t: string, k: 'nombre' | 'tiempo', ejemplo = '') => <Campo titulo={t}>{id => <input id={id} value={d[k]} placeholder={ejemplo} onChange={e => cambia({ [k]: e.target.value })} />}</Campo>
   const notas = <Campo titulo="Notas">{id => <Largo id={id} valor={d.notas} ejemplo="Por qué le gusta o por qué no" poner={notas => cambia({ notas })} />}</Campo>
 
   return <>
@@ -110,7 +110,11 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
       </> : <>
         {online && <Campo titulo="Enlace" error={malEnlace}>{(id, malo) => <input id={id} type="url" inputMode="url" aria-describedby={malo} value={enlace} placeholder="Pégalo aquí" onChange={e => { cambia({ tienda: '' }); setEnlace(e.target.value) }} onBlur={() => { if (enlaceLimpio) setEnlace(enlaceLimpio) }} />}</Campo>}
         {repetido && <p className="nota">Ese enlace ya está en {tes.find(t => t.id === repetido.teId)?.nombre}.</p>}
-        {!online && texto('Tienda', 'tienda')}
+        {!online && <Campo titulo="Tienda">{id => <input id={id} value={d.tienda} onChange={e => {
+          // Si se pega un enlace aquí, se pasa solo a Online.
+          const pegado = /^https?:\/\//i.test(e.target.value.trim()) ? leerEnlace(e.target.value) : null
+          if (pegado) { cambia({ origen: 'online', tienda: '' }); setEnlace(pegado) } else cambia({ tienda: e.target.value })
+        }} />}</Campo>}
         {notas}
         <div className="campo"><span className="titulo">En casa</span><Opciones que="En casa" extra="repartidas" roja valor={d.existencias} poner={e => e && cambia({ existencias: e })} ops={EXISTENCIAS} /></div>
       </>}

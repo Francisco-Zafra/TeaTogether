@@ -44,6 +44,10 @@ describe('formularios', () => {
     expect(limpiarVersion({ ...mezcla, origen: 'fisica' })).toMatchObject({ tienda: 'Y', enlace: null, ingredientes: [], tiempo: '', existencias: 'queda' })
     expect(limpiarVersion({ ...mezcla, origen: 'online', tienda: '' }).tienda).toBe('a.es')
   })
+  it('un enlace guardado en Tienda se lee como compra online', () => {
+    expect(v('a', { tienda: 'https://alejandriates.com/producto/x/' })).toMatchObject({ origen: 'online', tienda: 'alejandriates.com', enlace: 'https://alejandriates.com/producto/x/' })
+    expect(v('b', { tienda: 'Alejandría' })).toMatchObject({ origen: 'fisica', tienda: 'Alejandría', enlace: null })
+  })
   it('avisa de tés parecidos, el igual primero', () => {
     const tes = [te('a', { nombre: 'Chai de vainilla' }), te('b', { nombre: 'Té chai' }), te('c', { nombre: 'Sencha' })]
     expect(ids(parecidos('chai', tes))).toEqual(['b', 'a'])
