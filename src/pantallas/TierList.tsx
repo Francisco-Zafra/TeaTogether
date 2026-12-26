@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as Puntero, type RefObject } from 'react'
-import type { Tier, Version } from '../lib/tipos'
+import { TIERS, type Tier, type Version } from '../lib/tipos'
 import { useApp, useTazas } from '../lib/almacen'
 import { moverATier } from '../lib/acciones'
 import { filtrarVersiones, SIN_FILTROS, type Filtros } from '../lib/lista'
@@ -10,12 +10,15 @@ import { Cuadro } from '../ui/base'
 import { BarraFiltros } from './Filtros'
 
 let guardados: Filtros = SIN_FILTROS
-interface Destino { fila: string; antes: string | null }
-interface Arrastre { id: string; ancho: number; alto: number; destino: Destino | null }
+/** `atajo`: se suelta en las letras del lateral, sin buscar la balda. */
+interface Destino { fila: string; antes: string | null; atajo?: boolean }
+interface Arrastre { id: string; ancho: number; alto: number; destino: Destino | null; marco: { left: number; top: number; height: number } }
 
 /** Dónde caería: la fila que hay debajo y la primera pieza que queda a la derecha del dedo. */
 function buscarDestino(x: number, y: number, id: string): Destino | null {
-  const fila = document.elementsFromPoint(x, y).map(e => e.closest<HTMLElement>('[data-tier]')).find(Boolean)
+  const debajo = document.elementsFromPoint(x, y), atajo = debajo.map(e => e.closest<HTMLElement>('[data-atajo]')).find(Boolean)
+  if (atajo) return { fila: atajo.dataset.atajo!, antes: null, atajo: true }
+  const fila = debajo.map(e => e.closest<HTMLElement>('[data-tier]')).find(Boolean)
   if (!fila) return null
   for (const n of fila.querySelectorAll<HTMLElement>('[data-version]')) {
     const r = n.getBoundingClientRect()
@@ -50,13 +53,14 @@ export function TierList({ cuerpo }: { cuerpo: RefObject<HTMLElement | null> }) 
     const empezar = () => {
       activo.current = movido.current = true
       if (dedo) navigator.vibrate?.(12)
-      setA({ id, ancho: pieza.width, alto: pieza.height, destino: null })
+      const m = cuerpo.current!.getBoundingClientRect()
+      setA({ id, ancho: pieza.width, alto: pieza.height, destino: null, marco: { left: m.left, top: m.top, height: m.height } })
       const paso = () => {
         // Cerca de los bordes, la página avanza sola.
         const c = cuerpo.current, r = c?.getBoundingClientRect(), { x, y } = punto.current
-        if (c && r) { const d = y > r.bottom - 60 ? y - r.bottom + 60 : y < r.top + 60 ? y - r.top - 60 : 0; if (d) c.scrollTop += Math.max(-10, Math.min(10, d / 5)) }
+        if (c && r && !destino?.atajo) { const d = y > r.bottom - 60 ? y - r.bottom + 60 : y < r.top + 60 ? y - r.top - 60 : 0; if (d) c.scrollTop += Math.max(-10, Math.min(10, d / 5)) }
         const nuevo = buscarDestino(x, y, id)
-        if (nuevo?.fila !== destino?.fila || nuevo?.antes !== destino?.antes) { destino = nuevo; setA(s => s && { ...s, destino: nuevo }) }
+        if (nuevo?.fila !== destino?.fila || nuevo?.antes !== destino?.antes || nuevo?.atajo !== destino?.atajo) { destino = nuevo; setA(s => s && { ...s, destino: nuevo }) }
         cuadro = requestAnimationFrame(paso)
       }
       paso()
@@ -77,7 +81,8 @@ export function TierList({ cuerpo }: { cuerpo: RefObject<HTMLElement | null> }) 
       if (m.pointerId !== idPuntero) return
       const d = activo.current ? buscarDestino(m.clientX, m.clientY, id) : null
       fin()
-      if (d) moverATier(id, d.fila ? d.fila as Tier : null, d.antes)
+      // En la letra de su propio tier no hay nada que cambiar.
+      if (d && !(d.atajo && versiones.find(v => v.id === id)?.tier === d.fila)) moverATier(id, d.fila ? d.fila as Tier : null, d.antes)
     }
     cancelar.current = fin
     addEventListener('pointermove', mueve); addEventListener('pointerup', suelta); addEventListener('pointercancel', fin)
@@ -102,6 +107,7 @@ export function TierList({ cuerpo }: { cuerpo: RefObject<HTMLElement | null> }) 
       </section>)}
       <p className="ayuda">Mantén pulsado un té para cambiarlo de sitio.</p>
     </div>
-    {a && cogida && <div ref={fantasma} className="fantasma" style={{ width: a.ancho, height: a.alto }}><Cuadro foto={cogida.miniatura} tipo={tipoDe(cogida)} taza={tazaDe(cogida.teId)} /></div>}
+    {a && <div className="atajos" aria-hidden="true" style={a.marco}>{TIERS.map(t => <span key={t} data-atajo={t} className={`letra t${t} ${a.destino?.atajo && a.destino.fila === t ? 'elegida' : ''}`}>{t}</span>)}</div>}
+    {a && cogida && <div ref={fantasma} className={`fantasma ${a.destino?.atajo ? 'aparte' : ''}`} style={{ width: a.ancho, height: a.alto }}><Cuadro foto={cogida.miniatura} tipo={tipoDe(cogida)} taza={tazaDe(cogida.teId)} /></div>}
   </>
 }

@@ -90,6 +90,9 @@ blockquote { padding: 28px 0 22px .42em; font: italic 300 28px/1.25 var(--serif)
 .piezas strong { flex: none; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: 400 16px/1.1 var(--serif) } .grande .piezas strong { font-size: 19px }
 .piezas .cogida { opacity: .25 } .piezas .aparta { transform: translateX(12px) } .arrastrando, .arrastrando * { cursor: grabbing !important }
 .fantasma { position: fixed; z-index: 10; left: 0; top: 0; pointer-events: none; will-change: transform } .fantasma .cuadro { width: 100%; height: 100%; box-shadow: 0 10px 22px rgb(60 42 16 / .35); animation: coger .2s ease-out both } @keyframes coger { to { scale: 1.1; rotate: -2deg } }
+.atajos { position: fixed; z-index: 5; width: 62px; display: grid; background: var(--papel); border-right: 6px solid var(--madera); box-shadow: 4px 0 0 rgb(60 42 16 / .12); animation: asomar .2s ease-out } @keyframes asomar { from { transform: translateX(-100%) } }
+.atajos .letra { display: flex; align-items: center; justify-content: center; font-size: 46px; border-top: 1px solid var(--raya); transition: background-color .15s ease, color .15s ease } .atajos .letra:first-child { border-top: 0 } .atajos .elegida { background: var(--verde); color: #fff; font-size: 56px }
+.fantasma .cuadro { transition: translate .18s ease } .fantasma.aparte .cuadro { translate: 88% 0 }
 .ayuda { padding: 14px 20px 0; font-size: 14px; color: var(--gris) }
 
 .reponer { padding: 6px 20px 16px } .reponer article { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 20px; align-items: center; border-top: 1px solid var(--raya); padding: 16px 0 10px }
