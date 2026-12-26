@@ -3,6 +3,7 @@ import type { Te, Version } from './tipos'
 import { claves, leerEnlace, normalizar, tiendaDe } from './texto'
 import { conMismoEnlace, deMejorAPeor, detalle, erroresTe, leerTe, leerVersion, limpiarVersion, mover, opinion, parecidos, reponer, siguienteExistencias, TE_VACIO, tierList, titulo, VERSION_VACIA } from './versiones'
 import { fichaDe, filtrarVersiones, listaTes, SIN_FILTROS, type Filtros } from './lista'
+import { CUANTAS, repartirTazas } from './tazas'
 import { tinta } from './color'
 import { añadirTipo, editarTipo, quitarTipo, TIPOS_INICIALES } from './tiposTe'
 import { opsBorrarTe, opsEditarTe, opsEditarVersion, opsNuevoTe } from './operaciones'
@@ -163,4 +164,10 @@ describe('lo que se guarda', () => {
 it('el texto se lee sobre cualquier color de té', () => {
   expect(['#5e2c20', '#9c5a2b', '#b4472a', '#a33e5e', '#38332f'].map(tinta)).toEqual(Array(5).fill('#ffffff'))
   expect(['#a9b56f', '#e3d59c', '#dfb545', '#b3cccb'].map(tinta)).toEqual(Array(4).fill('#24211c'))
+})
+
+it('cada té tiene su taza: no cambia al añadir otros y no se repite hasta gastarlas', () => {
+  const muchos = Array.from({ length: CUANTAS + 5 }, (_, i) => te(`te-${i}`, { creadoEn: i })), r = repartirTazas(muchos)
+  expect(new Set(muchos.slice(0, CUANTAS).map(t => r.get(t.id))).size).toBe(CUANTAS)
+  expect([...repartirTazas(muchos.slice(0, 7).reverse())].every(([id, n]) => r.get(id) === n)).toBe(true)
 })

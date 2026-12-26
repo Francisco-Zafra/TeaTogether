@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Version } from '../lib/tipos'
-import { avisar, useApp } from '../lib/almacen'
+import { avisar, useApp, useTazas } from '../lib/almacen'
 import { comprado, ponerExistencias } from '../lib/acciones'
 import { ir } from '../lib/nav'
 import { SIN_TIPO } from '../lib/tiposTe'
@@ -9,7 +9,7 @@ import { Cuadro, Enlace, Nivel, nombreExistencias } from '../ui/base'
 import { Icono } from '../ui/iconos'
 
 export function Reponer() {
-  const tes = useApp(e => e.tes), versiones = useApp(e => e.versiones), tipos = useApp(e => e.tipos)
+  const tes = useApp(e => e.tes), versiones = useApp(e => e.versiones), tipos = useApp(e => e.tipos), tazaDe = useTazas()
   /** Recién comprados: siguen un momento en su sitio mientras se llena la taza. */
   const [llenos, setLlenos] = useState<{ v: Version; puesto: number }[]>([])
   const relojes = useRef<number[]>([])
@@ -43,7 +43,7 @@ export function Reponer() {
     })}
     {!lista.length && <div className="nada"><Nivel queda="queda" color="#a9b56f" /><h2>No falta nada</h2><p>En casa quedan todos los tés que Elena repetiría.</p></div>}
     {porProbar.length > 0 && <section><h2>Quiere probar</h2>{porProbar.map(v => <div key={v.id} className="probar">
-      <button type="button" aria-label={`Ver ${teDe(v)?.nombre}`} onClick={() => ir({ p: 'ficha', te: v.teId })}><Cuadro foto={v.miniatura} tipo={tipoDe(v)} /></button>
+      <button type="button" aria-label={`Ver ${teDe(v)?.nombre}`} onClick={() => ir({ p: 'ficha', te: v.teId })}><Cuadro foto={v.miniatura} tipo={tipoDe(v)} taza={tazaDe(v.teId)} /></button>
       <div><strong>{teDe(v)?.nombre}</strong><Donde v={v} /></div><Boton v={v} puesto={-1} />
     </div>)}</section>}
   </div>

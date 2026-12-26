@@ -5,10 +5,12 @@ import { añadirVersion, borrarTe, borrarVersion, crearTe, editarTe, editarVersi
 import { prepararFoto } from '../lib/foto'
 import { ir, ponerGuardia, volver } from '../lib/nav'
 import type { Foto } from '../lib/operaciones'
+import { repartirTazas } from '../lib/tazas'
 import { leerEnlace } from '../lib/texto'
 import { SIN_TIPO } from '../lib/tiposTe'
 import { conMismoEnlace, erroresTe, parecidos, TE_VACIO, VERSION_VACIA } from '../lib/versiones'
-import { Campo, EXISTENCIAS, Opciones, Pregunta, Taza, Volver } from '../ui/base'
+import { Campo, EXISTENCIAS, Opciones, Pregunta, suave, Volver } from '../ui/base'
+import { TazaBonita } from '../ui/tazas'
 import { Icono } from '../ui/iconos'
 
 const ORIGENES: [Origen, string][] = [['fisica', 'Tienda'], ['online', 'Online'], ['casera', 'Casera']]
@@ -34,6 +36,9 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
   const [foto, setFoto] = useState<Foto | null | undefined>(undefined), [preparando, setPreparando] = useState(false)
   const [distintos, setDistintos] = useState<string[]>([]), [tocado, setTocado] = useState(false), [pregunta, setPregunta] = useState<'salir' | 'borrar' | null>(null)
   const guardada = useFoto(version)
+  // El id se decide ya, para enseñar la taza que le va a tocar.
+  const [idNuevo] = useState(() => crypto.randomUUID()), idTaza = unido?.id ?? inicial.te?.id ?? idNuevo
+  const taza = repartirTazas(tes.some(t => t.id === idTaza) ? tes : [...tes, { id: idTaza, creadoEn: Infinity }]).get(idTaza)!
 
   const cambiaTe = (p: Partial<DatosTe>) => { setTocado(true); setTe(x => ({ ...x, ...p })) }
   const cambia = (p: Partial<DatosVersion>) => { setTocado(true); setD(x => ({ ...x, ...p })) }
@@ -65,7 +70,7 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
     ponerGuardia(null)
     if (version) { if (inicial.te) editarTe(inicial.te, te); editarVersion(version, datos, foto); volver() }
     else if (unido) { añadirVersion(unido.id, datos, foto ?? null); if (idTe) volver(); else ir({ p: 'ficha', te: unido.id }, true) }
-    else ir({ p: 'ficha', te: crearTe(te, datos, foto ?? null) }, true)
+    else ir({ p: 'ficha', te: crearTe(te, datos, foto ?? null, idNuevo) }, true)
   }
   const cambiaIngrediente = (n: number, p: Partial<typeof LINEA_VACIA>) => cambia({ ingredientes: d.ingredientes.map((x, i) => i === n ? { ...x, ...p } : x) })
   const texto = (t: string, k: 'tienda' | 'nombre' | 'tiempo', ejemplo = '') => <Campo titulo={t}>{id => <input id={id} value={d[k]} placeholder={ejemplo} onChange={e => cambia({ [k]: e.target.value })} />}</Campo>
@@ -77,7 +82,7 @@ export function Formulario({ idTe, idVersion }: { idTe?: string; idVersion?: str
       <div role="group" aria-label="Origen" className="origen">{ORIGENES.map(([v, t]) => <button key={v} type="button" aria-pressed={d.origen === v} onClick={() => cambia({ origen: v })}>{t}</button>)}</div>
       <div className="arriba-form">
         <div>
-          <label className="foto" style={{ background: tipo.color }}>{vista ? <img src={vista} alt="Foto elegida" /> : <Taza color={tipo.color} />}
+          <label className="foto" style={{ background: suave(tipo.color) }}>{vista ? <img src={vista} alt="Foto elegida" /> : <TazaBonita cual={taza} color={tipo.color} />}
             <input type="file" accept="image/*" aria-label={vista ? 'Cambiar la foto' : 'Añadir una foto'} onChange={e => { void elegirFoto(e.target.files?.[0]); e.target.value = '' }} /></label>
           {vista ? <button type="button" className="texto suave" onClick={() => { setTocado(true); setFoto(null) }}>Quitar foto</button> : <span className="pie-foto"><Icono que="camara" t={18} />Foto</span>}
         </div>

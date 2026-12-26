@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as Puntero, type RefObject } from 'react'
 import type { Tier, Version } from '../lib/tipos'
-import { useApp } from '../lib/almacen'
+import { useApp, useTazas } from '../lib/almacen'
 import { moverATier } from '../lib/acciones'
 import { filtrarVersiones, SIN_FILTROS, type Filtros } from '../lib/lista'
 import { ir } from '../lib/nav'
@@ -25,11 +25,18 @@ function buscarDestino(x: number, y: number, id: string): Destino | null {
 }
 
 export function TierList({ cuerpo }: { cuerpo: RefObject<HTMLElement | null> }) {
-  const tes = useApp(e => e.tes), versiones = useApp(e => e.versiones), tipos = useApp(e => e.tipos)
+  const tes = useApp(e => e.tes), versiones = useApp(e => e.versiones), tipos = useApp(e => e.tipos), tazaDe = useTazas()
   const [f, setF] = useState(guardados), [a, setA] = useState<Arrastre | null>(null)
   const filas = useMemo(() => tierList(filtrarVersiones(tes, versiones, f)), [tes, versiones, f])
   const fantasma = useRef<HTMLDivElement>(null), punto = useRef({ x: 0, y: 0 }), activo = useRef(false), movido = useRef(false), cancelar = useRef<() => void>(undefined)
   useEffect(() => () => cancelar.current?.(), [])
+  // Puesto desde el principio: si se añade ya con el dedo encima, algunos móviles no dejan parar el desplazamiento.
+  const estanteria = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const e = estanteria.current, quieto = (t: TouchEvent) => { if (activo.current && t.cancelable) t.preventDefault() }
+    e?.addEventListener('touchmove', quieto, { passive: false })
+    return () => e?.removeEventListener('touchmove', quieto)
+  }, [])
   const colocar = () => { if (fantasma.current) fantasma.current.style.transform = `translate(${punto.current.x}px, ${punto.current.y}px) translate(-50%, -60%)` }
   useEffect(colocar)
 
@@ -59,13 +66,12 @@ export function TierList({ cuerpo }: { cuerpo: RefObject<HTMLElement | null> }) 
       if (m.pointerId !== idPuntero) return
       punto.current = { x: m.clientX, y: m.clientY }
       if (activo.current) { colocar(); return }
-      if (Math.hypot(m.clientX - x0, m.clientY - y0) < 7) return
+      if (Math.hypot(m.clientX - x0, m.clientY - y0) < (dedo ? 12 : 6)) return
       if (dedo) fin(); else empezar()
     }
-    const quieto = (t: TouchEvent) => { if (activo.current) t.preventDefault() }
     const fin = () => {
       clearTimeout(reloj); cancelAnimationFrame(cuadro); activo.current = false; cancelar.current = undefined; setA(null)
-      removeEventListener('pointermove', mueve); removeEventListener('pointerup', suelta); removeEventListener('pointercancel', fin); removeEventListener('touchmove', quieto)
+      removeEventListener('pointermove', mueve); removeEventListener('pointerup', suelta); removeEventListener('pointercancel', fin)
     }
     const suelta = (m: PointerEvent) => {
       if (m.pointerId !== idPuntero) return
@@ -74,14 +80,14 @@ export function TierList({ cuerpo }: { cuerpo: RefObject<HTMLElement | null> }) 
       if (d) moverATier(id, d.fila ? d.fila as Tier : null, d.antes)
     }
     cancelar.current = fin
-    addEventListener('pointermove', mueve); addEventListener('pointerup', suelta); addEventListener('pointercancel', fin); addEventListener('touchmove', quieto, { passive: false })
+    addEventListener('pointermove', mueve); addEventListener('pointerup', suelta); addEventListener('pointercancel', fin)
   }
 
   const tipoDe = (v: Version) => tipos.find(t => t.id === tes.find(x => x.id === v.teId)?.tipo) ?? SIN_TIPO
   const cogida = a && versiones.find(v => v.id === a.id)
   return <>
     <BarraFiltros cuales={['tipos', 'origen']} f={f} poner={x => { guardados = x; setF(x) }} tipos={tipos} />
-    <div className={`estanteria ${a ? 'arrastrando' : ''}`}>{filas.map(({ tier, versiones: vs }) =>
+    <div ref={estanteria} className={`estanteria ${a ? 'arrastrando' : ''}`}>{filas.map(({ tier, versiones: vs }) =>
       <section key={tier ?? ''} data-tier={tier ?? ''} aria-label={tier ? `Tier ${tier}` : 'Sin probar'} className={`balda ${tier === 'S' ? 'grande' : ''} ${vs.length ? '' : 'vacia'} ${a?.destino?.fila === (tier ?? '') ? 'encima' : ''}`}>
         {!tier && <h2>Sin probar</h2>}
         <div className="tabla"><span className={`letra t${tier}`} aria-hidden="true">{tier}</span>
@@ -89,13 +95,13 @@ export function TierList({ cuerpo }: { cuerpo: RefObject<HTMLElement | null> }) 
             const nombre = tes.find(t => t.id === v.teId)?.nombre ?? ''
             return <button key={v.id} type="button" data-version={v.id} aria-label={`${nombre}, ${titulo(v)}`} className={`${a?.id === v.id ? 'cogida' : ''} ${a?.destino?.antes === v.id ? 'aparta' : ''}`}
               onPointerDown={e => coger(e, v.id)} onContextMenu={e => e.preventDefault()} onClick={() => { if (!movido.current) ir({ p: 'ficha', te: v.teId }) }}>
-              <Cuadro foto={v.miniatura} tipo={tipoDe(v)} /><strong>{nombre}</strong>
+              <Cuadro foto={v.miniatura} tipo={tipoDe(v)} taza={tazaDe(v.teId)} /><strong>{nombre}</strong>
             </button>
           })}</div>
         </div>
       </section>)}
       <p className="ayuda">Mantén pulsado un té para cambiarlo de sitio.</p>
     </div>
-    {a && cogida && <div ref={fantasma} className="fantasma" style={{ width: a.ancho, height: a.alto }}><Cuadro foto={cogida.miniatura} tipo={tipoDe(cogida)} /></div>}
+    {a && cogida && <div ref={fantasma} className="fantasma" style={{ width: a.ancho, height: a.alto }}><Cuadro foto={cogida.miniatura} tipo={tipoDe(cogida)} taza={tazaDe(cogida.teId)} /></div>}
   </>
 }

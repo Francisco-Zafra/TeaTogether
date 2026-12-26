@@ -1,28 +1,16 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import type { Existencias, TipoTe, Version } from '../lib/tipos'
 import { Icono } from './iconos'
+import { TazaBonita } from './tazas'
 
 export const EXISTENCIAS: [Existencias, string][] = [['queda', 'Queda'], ['queda_poco', 'Queda poco'], ['no_queda', 'No queda']]
 export const nombreExistencias = (e: Existencias) => EXISTENCIAS.find(x => x[0] === e)![1]
 
-/** Taza vista desde arriba, con la infusión de su color. */
-export function Taza({ color }: { color: string }) {
-  return <svg className="taza" aria-hidden="true" viewBox="9 9 82 82">
-    <circle cx="53" cy="54" r="38.500" fill="#24211c" opacity=".13" />
-    <g transform="rotate(-42 50 50)">
-      <rect x="82" y="46.500" width="17" height="11" rx="4" fill="#24211c" opacity=".13" /><rect x="80" y="45" width="18" height="10" rx="4" fill="#fbfaf4" /><rect x="88" y="49.300" width="7" height="1.600" rx=".8" fill="#ddd7c7" />
-    </g>
-    <circle cx="50" cy="50" r="38" fill="#fbfaf4" /><circle cx="50" cy="50" r="35" fill="#ddd7c7" /><circle cx="51" cy="51.200" r="33.800" fill="#efebdf" />
-    <circle className="te" cx="50" cy="50.500" r="31.500" fill={color} />
-    <circle cx="50" cy="50.500" r="30.500" fill="none" stroke="#24211c" strokeWidth="2" opacity=".1" /><circle cx="50.500" cy="51" r="26.500" fill="#24211c" opacity=".09" />
-    <path d="M18.500 50.500A31.500 31.500 0 0 1 72.300 28.200A42 42 0 0 0 18.500 50.500z" fill="#24211c" opacity=".16" />
-    <path d="M74.200 57A25 25 0 0 1 61.700 72.600M57.300 74.400A25 25 0 0 1 53.500 75.300" fill="none" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" opacity=".5" />
-  </svg>
+/** La foto o, si no hay, su taza sobre un fondo suave de su color. El tamaño lo pone quien lo usa. */
+export function Cuadro({ foto, tipo, taza }: { foto: string | null; tipo: TipoTe; taza: number }) {
+  return <span className="cuadro" style={{ background: suave(tipo.color) }}>{foto ? <img src={foto} alt="" draggable={false} /> : <TazaBonita cual={taza} color={tipo.color} />}</span>
 }
-/** La foto o, si no hay, la taza de su color. El tamaño lo pone quien lo usa. */
-export function Cuadro({ foto, tipo }: { foto: string | null; tipo: TipoTe }) {
-  return <span className="cuadro" style={{ background: tipo.color }}>{foto ? <img src={foto} alt="" draggable={false} /> : <Taza color={tipo.color} />}</span>
-}
+export const suave = (color: string) => `color-mix(in srgb, ${color} 24%, var(--papel))`
 
 const NIVEL: Record<Existencias, string> = { queda: '86%', queda_poco: '46%', no_queda: '0%' }
 /** Taza de perfil: llena, a medias o vacía. */

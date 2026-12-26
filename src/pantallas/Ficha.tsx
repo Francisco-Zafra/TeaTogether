@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useApp, useFoto } from '../lib/almacen'
+import { useApp, useFoto, useTazas } from '../lib/almacen'
 import { borrarTe, ponerExistencias } from '../lib/acciones'
 import { tinta } from '../lib/color'
 import { ir, volver } from '../lib/nav'
 import { fichaDe } from '../lib/lista'
 import { SIN_TIPO } from '../lib/tiposTe'
 import { detalle, esCasera, opinion, titulo } from '../lib/versiones'
-import { Enlace, EXISTENCIAS, Letra, Opciones, Pregunta, Taza, Volver } from '../ui/base'
+import { Enlace, EXISTENCIAS, Letra, Opciones, Pregunta, suave, Volver } from '../ui/base'
+import { TazaBonita } from '../ui/tazas'
 import { Icono } from '../ui/iconos'
 
 export function Ficha({ id }: { id: string }) {
-  const te = useApp(e => e.tes.find(t => t.id === id)), versiones = useApp(e => e.versiones), tipos = useApp(e => e.tipos)
+  const te = useApp(e => e.tes.find(t => t.id === id)), versiones = useApp(e => e.versiones), tipos = useApp(e => e.tipos), tazaDe = useTazas()
   const vs = useMemo(() => te ? fichaDe(te, versiones).versiones : [], [te, versiones])
   const conFoto = vs.find(v => v.miniatura), grande = useFoto(conFoto)
   const [borrar, setBorrar] = useState(false), [perdido, setPerdido] = useState(false)
@@ -21,12 +22,12 @@ export function Ficha({ id }: { id: string }) {
   const linea = [tipo.nombre, te.sabor].filter(Boolean).join('. ')
   return <article className="ficha">
     <header style={{ background: tipo.color, color: tinta(tipo.color) }}>
-      <div className="portada">
-        {conFoto ? <img src={grande ?? conFoto.miniatura!} alt={`Foto de ${te.nombre}`} /> : <Taza color={tipo.color} />}
+      <div className="portada" style={{ background: suave(tipo.color) }}>
+        {conFoto ? <img src={grande ?? conFoto.miniatura!} alt={`Foto de ${te.nombre}`} /> : <TazaBonita cual={tazaDe(te.id)} color={tipo.color} />}
         <Volver al={volver} />
         {!conFoto && vs[0] && <button type="button" className="icono" aria-label="Añadir una foto" onClick={() => ir({ p: 'form', version: vs[0].id })}><Icono que="camara" /></button>}
       </div>
-      <h1>{te.nombre}</h1><p>{linea}</p>
+      <div className="nombre-te"><div><h1>{te.nombre}</h1><p>{linea}</p></div>{conFoto && <TazaBonita cual={tazaDe(te.id)} color={tipo.color} />}</div>
     </header>
     {vs.map(v => <section key={v.id} aria-label={titulo(v)}>
       <div className="quien"><Letra v={v} /><div><h2>{titulo(v)}</h2>{detalle(v) && <span>{detalle(v)}</span>}{v.enlace && <Enlace a={v.enlace}>Abrir el enlace</Enlace>}</div>

@@ -10,8 +10,7 @@ const escribir = (l: Op[]) => intentar(nube.escribir(l))
 const nuevoId = () => crypto.randomUUID()
 
 /** Devuelve el id del té nuevo. */
-export function crearTe(te: DatosTe, v: DatosVersion, foto: ops.Foto | null = null): string {
-  const id = nuevoId()
+export function crearTe(te: DatosTe, v: DatosVersion, foto: ops.Foto | null = null, id = nuevoId()): string {
   escribir(ops.opsNuevoTe(id, nuevoId(), te, v, foto, leer().versiones, Date.now()))
   return id
 }

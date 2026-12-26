@@ -1,7 +1,8 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { Te, TipoTe, Version } from './tipos'
 import { nube, type Cuenta } from './nube'
 import { leerTe, leerVersion } from './versiones'
+import { repartirTazas } from './tazas'
 import { TIPOS_INICIALES } from './tiposTe'
 import { RUTA_AJUSTES, rutaFoto } from './operaciones'
 
@@ -25,6 +26,12 @@ export function fijar(p: Partial<EstadoApp>) { estado = { ...estado, ...p }; oye
 const suscribir = (f: () => void) => { oyentes.add(f); return () => { oyentes.delete(f) } }
 /** `elegir` debe devolver algo que ya esté en el estado; lo calculado, con useMemo aparte. */
 export function useApp<T>(elegir: (e: EstadoApp) => T): T { return useSyncExternalStore(suscribir, () => elegir(estado)) }
+
+/** Devuelve la taza de cada té. */
+export function useTazas(): (idTe: string) => number {
+  const tes = useApp(e => e.tes), reparto = useMemo(() => repartirTazas(tes), [tes])
+  return id => reparto.get(id) ?? 0
+}
 
 /** La foto grande solo se pide al abrir la ficha. undefined: llegando · null: no hay. */
 export function useFoto(v: Version | undefined): string | null | undefined {

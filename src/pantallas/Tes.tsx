@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { useApp } from '../lib/almacen'
+import { useApp, useTazas } from '../lib/almacen'
 import { ir } from '../lib/nav'
 import { cuantosFiltros, listaTes, SIN_FILTROS, type Filtros } from '../lib/lista'
 import { SIN_TIPO } from '../lib/tiposTe'
 import { esCasera } from '../lib/versiones'
 import { Cuadro, Letra, nombreExistencias } from '../ui/base'
+import { TazaBonita } from '../ui/tazas'
 import { Icono } from '../ui/iconos'
 import { BarraFiltros } from './Filtros'
 
@@ -12,7 +13,7 @@ import { BarraFiltros } from './Filtros'
 let guardados: Filtros = SIN_FILTROS
 
 export function Tes() {
-  const tes = useApp(e => e.tes), versiones = useApp(e => e.versiones), tipos = useApp(e => e.tipos)
+  const tes = useApp(e => e.tes), versiones = useApp(e => e.versiones), tipos = useApp(e => e.tipos), tazaDe = useTazas()
   const [f, setF] = useState(guardados)
   const poner = (x: Filtros) => { guardados = x; setF(x) }
   const lista = useMemo(() => listaTes(tes, versiones, tipos, f), [tes, versiones, tipos, f])
@@ -26,9 +27,9 @@ export function Tes() {
     <ul className="lista">{lista.map(x => {
       const tipo = tipos.find(t => t.id === x.te.tipo) ?? SIN_TIPO, n = x.versiones.length
       return <li key={x.te.id}><button type="button" onClick={() => ir({ p: 'ficha', te: x.te.id })}>
-        <Cuadro foto={x.miniatura} tipo={tipo} />
-        <span className="datos"><strong>{x.te.nombre}</strong><span className="de-tipo"><i className="cuenco" style={{ background: tipo.color }} />{tipo.nombre}{n > 1 && `, ${n} versiones`}</span>
-          {x.existencias ? <span className={x.existencias === 'queda' ? '' : 'falta'}>{nombreExistencias(x.existencias)}</span> : n > 0 && x.versiones.every(esCasera) && <span>Casera</span>}</span>
+        <Cuadro foto={x.miniatura} tipo={tipo} taza={tazaDe(x.te.id)} />
+        <span className="datos"><strong>{x.te.nombre}</strong><span className="con-taza">{x.miniatura && <TazaBonita cual={tazaDe(x.te.id)} color={tipo.color} />}<span><span>{tipo.nombre}{n > 1 && `, ${n} versiones`}</span>
+          {x.existencias ? <span className={x.existencias === 'queda' ? '' : 'falta'}>{nombreExistencias(x.existencias)}</span> : n > 0 && x.versiones.every(esCasera) && <span>Casera</span>}</span></span></span>
         <Letra v={x.versiones[0]} />
       </button></li>
     })}</ul>
