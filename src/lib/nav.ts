@@ -10,7 +10,7 @@ export type Pantalla =
   | { p: 'ajustes' }
 interface Entrada { n: number; pantalla: Pantalla; pestaña: Pestaña }
 
-const INICIO: Entrada = { n: 0, pantalla: { p: 'tes' }, pestaña: 'tes' }
+const INICIO: Entrada = { n: 0, pantalla: { p: 'tier' }, pestaña: 'tier' }
 let actual: Entrada = (history.state as { entrada?: Entrada } | null)?.entrada ?? INICIO
 // Un formulario a medias no sobrevive a recargar: se vuelve a la pestaña.
 if (actual.pantalla.p === 'form') actual = { ...actual, pantalla: { p: actual.pestaña } }
